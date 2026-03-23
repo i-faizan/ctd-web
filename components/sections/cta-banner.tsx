@@ -14,60 +14,54 @@ export default function CtaBanner({
   return (
     <section
       className={[
-        "relative overflow-hidden",
+        "relative overflow-hidden bg-zinc-950 border-t border-zinc-800",
         className,
       ]
         .filter(Boolean)
         .join(" ")}
-      style={{
-        background:
-          "linear-gradient(135deg, #F05A22 0%, #e03f00 40%, #c43600 100%)",
-      }}
     >
-      {/* Decorative background circles */}
+      {/* Decorative SaaS backgrounds */}
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,#F05A22_0%,transparent_70%)] opacity-20"></div>
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff0a_1px,transparent_1px),linear-gradient(to_bottom,#ffffff0a_1px,transparent_1px)] bg-[size:32px_32px]"></div>
+      
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-white/5"
+        className="pointer-events-none absolute -left-20 -top-20 h-72 w-72 rounded-full bg-[#F05A22]/10 blur-[80px]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-16 -right-16 h-64 w-64 rounded-full bg-white/5"
-      />
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute bottom-0 left-1/2 h-40 w-96 -translate-x-1/2 rounded-full bg-white/[0.04]"
+        className="pointer-events-none absolute -bottom-16 -right-16 h-64 w-64 rounded-full bg-blue-500/10 blur-[80px]"
       />
 
-      <div className="relative mx-auto max-w-4xl px-6 py-20 text-center lg:px-8 lg:py-24">
+      <div className="relative mx-auto max-w-5xl px-6 py-32 text-center lg:px-8 lg:py-40 z-10">
         {/* Headline */}
-        <h2 className="text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+        <h2 className="text-5xl font-extrabold leading-[1.05] tracking-tighter text-white sm:text-6xl lg:text-7xl">
           {headline}
         </h2>
 
         {/* Subtext */}
-        <p className="mx-auto mt-5 max-w-xl text-lg font-medium text-white/80">
+        <p className="mx-auto mt-8 max-w-2xl text-xl font-medium text-zinc-400">
           {subtext}
         </p>
 
         {/* Store badges */}
-        <div className="mt-10 flex flex-col items-center gap-4">
-          <StoreBadges size="lg" className="justify-center" />
-          <p className="text-sm text-white/60">
+        <div className="mt-12 flex flex-col items-center gap-5">
+          <StoreBadges size="lg" className="justify-center drop-shadow-xl" />
+          <p className="text-sm font-medium tracking-wide text-zinc-500">
             iOS &amp; Android · 30-second setup · No credit card
           </p>
         </div>
 
         {/* Trust row */}
-        <div className="mt-8 flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-sm font-medium text-white/70">
-          <span className="flex items-center gap-1.5">
-            <span className="font-bold text-white">✓</span> Free forever
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm font-medium text-zinc-400">
+          <span className="flex items-center gap-2">
+            <svg className="h-4 w-4 text-[#F05A22]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg> Free forever
           </span>
-          <span className="flex items-center gap-1.5">
-            <span className="font-bold text-white">✓</span> No ads
+          <span className="flex items-center gap-2">
+            <svg className="h-4 w-4 text-[#F05A22]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg> No ads
           </span>
-          <span className="flex items-center gap-1.5">
-            <span className="font-bold text-white">✓</span> Private &amp;
-            invite-only
+          <span className="flex items-center gap-2">
+            <svg className="h-4 w-4 text-[#F05A22]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg> Private &amp; invite-only
           </span>
         </div>
       </div>

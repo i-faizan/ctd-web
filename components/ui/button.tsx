@@ -30,21 +30,21 @@ type ButtonProps = ButtonAsButton | ButtonAsLink;
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "bg-[#F05A22] text-white hover:bg-[#D94F1E] border border-transparent",
+    "bg-gradient-to-b from-[#ff6d38] to-[#F05A22] text-white hover:from-[#f05a22] hover:to-[#db4a14] border border-[#d94f1e]/80 shadow-[0_1px_2px_rgba(0,0,0,0.1),0_0_0_1px_rgba(255,255,255,0.15)_inset]",
   secondary:
-    "border border-[#F05A22] text-[#F05A22] bg-transparent hover:bg-[#F05A22]/10",
+    "border border-zinc-200 dark:border-zinc-800 text-zinc-900 dark:text-white bg-white dark:bg-zinc-900 hover:bg-zinc-50 dark:hover:bg-zinc-800 shadow-sm",
   ghost:
-    "border border-transparent text-[#F05A22] bg-transparent hover:bg-[#F05A22]/10",
+    "border border-transparent text-zinc-600 dark:text-zinc-400 hover:text-zinc-900 dark:hover:text-white hover:bg-zinc-100 dark:hover:bg-zinc-800",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: "px-4 py-1.5 text-sm rounded-lg",
-  md: "px-5 py-2.5 text-sm rounded-xl",
-  lg: "px-7 py-3.5 text-base rounded-xl",
+  sm: "px-4 py-1.5 text-sm rounded-[10px]",
+  md: "px-5 py-2.5 text-sm rounded-[12px]",
+  lg: "px-7 py-3.5 text-base rounded-[14px]",
 };
 
 const baseClasses =
-  "inline-flex items-center justify-center gap-2 font-semibold leading-none transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F05A22] focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none select-none whitespace-nowrap";
+  "inline-flex items-center justify-center gap-2 font-medium leading-none transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F05A22] focus-visible:ring-offset-2 disabled:opacity-50 disabled:pointer-events-none select-none whitespace-nowrap active:scale-[0.98]";
 
 export function Button(props: ButtonProps) {
   const {

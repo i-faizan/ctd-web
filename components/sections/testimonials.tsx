@@ -21,14 +21,16 @@ const TESTIMONIALS = [
 
 export default function Testimonials() {
   return (
-    <section className="bg-[#F9F6F7] py-24">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+    <section className="bg-zinc-50 dark:bg-zinc-950/50 py-24 relative overflow-hidden">
+      <div className="mx-auto max-w-7xl px-6 lg:px-8 relative z-10">
         {/* Heading */}
-        <div className="mx-auto mb-14 max-w-2xl text-center">
-          <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-[#F05A22]">
-            Real couples, real results
-          </p>
-          <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 sm:text-4xl">
+        <div className="mx-auto mb-16 max-w-2xl text-center">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-zinc-100 dark:bg-zinc-900 border border-zinc-200 dark:border-zinc-800 mb-6">
+            <span className="text-xs font-semibold uppercase tracking-widest text-zinc-900 dark:text-zinc-300">
+              Real couples, real results
+            </span>
+          </div>
+          <h2 className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white sm:text-4xl lg:text-5xl">
             Couples who use it, love it.
           </h2>
         </div>
@@ -48,11 +50,11 @@ type Testimonial = (typeof TESTIMONIALS)[number];
 
 function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
   return (
-    <figure className="flex flex-col justify-between gap-6 rounded-2xl border border-slate-100 bg-white p-7 shadow-sm">
+    <figure className="flex flex-col justify-between gap-6 rounded-[24px] border border-zinc-200/80 dark:border-zinc-800/80 bg-white/60 dark:bg-zinc-900/40 backdrop-blur-xl p-8 shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)] dark:shadow-[0_2px_10px_-4px_rgba(0,0,0,0.5)] transition-all duration-300 hover:shadow-lg hover:-translate-y-1 hover:bg-white dark:hover:bg-zinc-900">
       {/* Stars */}
-      <div aria-label="5 stars" className="flex gap-0.5">
+      <div aria-label="5 stars" className="flex gap-1">
         {Array.from({ length: 5 }).map((_, i) => (
-          <span key={i} aria-hidden="true" className="text-amber-400 text-lg">
+          <span key={i} aria-hidden="true" className="text-amber-400 text-lg drop-shadow-sm">
             ★
           </span>
         ))}
@@ -60,29 +62,29 @@ function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
 
       {/* Quote */}
       <blockquote className="flex-1">
-        <p className="text-base leading-relaxed text-slate-700">
+        <p className="text-base leading-relaxed text-zinc-800 dark:text-zinc-200 font-medium">
           &ldquo;{testimonial.quote}&rdquo;
         </p>
       </blockquote>
 
       {/* Attribution */}
-      <figcaption className="flex items-center gap-3 border-t border-slate-50 pt-5">
+      <figcaption className="flex items-center gap-4 pt-6">
         {/* Avatar placeholder */}
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-orange-400 to-pink-400 text-sm font-bold text-white">
+        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#ff6d38] to-[#F05A22] text-sm font-bold text-white shadow-sm ring-2 ring-white dark:ring-zinc-800">
           {testimonial.names.charAt(0)}
         </div>
-        <div>
-          <p className="text-sm font-semibold text-slate-800">
+        <div className="flex-1">
+          <p className="text-sm font-bold text-zinc-900 dark:text-white">
             {testimonial.names}
           </p>
-          <p className="text-xs text-slate-400">
+          <p className="text-xs text-zinc-500 dark:text-zinc-400 mt-0.5 font-medium">
             Together for {testimonial.years}{" "}
             {(testimonial.years as number) === 1 ? "year" : "years"}
           </p>
         </div>
-        <span className="ml-auto text-lg" aria-hidden="true">
-          💑
-        </span>
+        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-100 dark:bg-zinc-800 text-sm" aria-hidden="true">
+          <span className="drop-shadow-sm">💑</span>
+        </div>
       </figcaption>
     </figure>
   );

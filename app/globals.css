@@ -7,20 +7,20 @@
   --color-primary-dark: #FF5A1F;
 
   /* Backgrounds */
-  --color-bg-page: #F9F6F7;
-  --color-bg-card: #FFFFFF;
-  --color-bg-page-dark: #050505;
-  --color-bg-card-dark: #121214;
+  --color-bg-page: var(--background);
+  --color-bg-card: var(--card);
+  --color-bg-page-dark: var(--background-dark);
+  --color-bg-card-dark: var(--card-dark);
 
   /* Text */
-  --color-text-primary: #0F172A;
-  --color-text-secondary: #64748B;
-  --color-text-primary-dark: #FFFFFF;
-  --color-text-secondary-dark: #A1A1AA;
+  --color-text-primary: var(--foreground);
+  --color-text-secondary: var(--muted-foreground);
+  --color-text-primary-dark: var(--foreground-dark);
+  --color-text-secondary-dark: var(--muted-foreground-dark);
 
   /* Borders */
-  --color-border: #E2E8F0;
-  --color-border-dark: #222226;
+  --color-border: var(--border);
+  --color-border-dark: var(--border-dark);
 
   /* Feature accent colors */
   --color-green: #10B981;
@@ -35,14 +35,22 @@
 }
 
 :root {
-  --background: #F9F6F7;
-  --foreground: #0F172A;
+  --background: #FAFAFA;
+  --foreground: #09090B;
+  --card: #FFFFFF;
+  --card-foreground: #09090B;
+  --border: #E4E4E7;
+  --muted-foreground: #71717A;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #050505;
-    --foreground: #FFFFFF;
+    --background: #09090B;
+    --foreground: #FAFAFA;
+    --card: #18181B;
+    --card-foreground: #FAFAFA;
+    --border: #27272A;
+    --muted-foreground: #A1A1AA;
   }
 }
 
