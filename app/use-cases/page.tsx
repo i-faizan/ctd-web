@@ -1,3 +1,4 @@
+/* eslint-disable react/no-unescaped-entities */
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata } from "@/lib/metadata";
@@ -27,45 +28,63 @@ export default function UseCasesPage() {
         }}
       />
 
-      <section className="bg-white dark:bg-[#0A0A0A] pt-24 pb-16 px-4">
-        <div className="max-w-4xl mx-auto text-center">
-          <p className="text-[#F05A22] font-semibold text-sm uppercase tracking-wider mb-4">
-            For every couple
-          </p>
-          <h1 className="text-4xl md:text-5xl font-bold text-[#0F172A] dark:text-white leading-tight mb-6">
-            Couple Todo works however you live
+      <section className="relative overflow-hidden bg-slate-50 dark:bg-[#020617] pt-32 pb-20 px-6 lg:pt-48 lg:pb-32">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-gradient-to-b from-[#8B5CF6]/10 to-transparent blur-[120px] rounded-full pointer-events-none mix-blend-multiply dark:mix-blend-screen -z-10"></div>
+        <div className="max-w-4xl mx-auto text-center relative z-10 flex flex-col items-center">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm mb-8 animate-in fade-in slide-in-from-bottom-4 duration-1000">
+            <span className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-[#8B5CF6] to-[#F05A22] animate-pulse"></span>
+            <span className="text-xs font-bold uppercase tracking-widest text-slate-900 dark:text-slate-300">
+              For every couple
+            </span>
+          </div>
+          <h1 className="text-5xl md:text-7xl font-extrabold tracking-tighter text-slate-900 dark:text-white leading-[1.05] animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-150">
+            Works however <br className="hidden sm:block" />
+            <span className="text-transparent bg-clip-text bg-gradient-to-br from-[#8B5CF6] to-[#F05A22]">you live.</span>
           </h1>
-          <p className="text-xl text-[#64748B] dark:text-[#A1A1AA] max-w-2xl mx-auto">
+          <p className="mt-8 text-xl text-slate-600 dark:text-slate-400 font-medium max-w-2xl mx-auto animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-300">
             Whether you're just moving in together or have been managing a household
             for years — the challenges change, but the need for a shared system stays the same.
           </p>
         </div>
       </section>
 
-      <section className="py-16 px-4">
-        <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8">
+      <section className="py-24 px-6 overflow-hidden">
+        <div className="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-10 auto-rows-[minmax(360px,auto)]">
           {USE_CASES.map((uc) => (
             <Link
               key={uc.slug}
               href={`/use-cases/${uc.slug}`}
-              className="group bg-white dark:bg-[#121214] rounded-3xl p-8 border border-[#E2E8F0] dark:border-[#222226] hover:border-[#F05A22]/50 hover:shadow-lg transition-all"
+              className="group flex flex-col justify-between rounded-[40px] border border-slate-200/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 backdrop-blur-2xl p-10 lg:p-12 shadow-sm transition-all duration-500 hover:shadow-2xl dark:hover:shadow-[0_20px_40px_-10px_rgba(0,0,0,0.5)] hover:-translate-y-2 hover:bg-white dark:hover:bg-slate-900 relative overflow-hidden"
             >
-              <div className="text-5xl mb-6">{uc.icon}</div>
-              <h2 className="text-2xl font-bold text-[#0F172A] dark:text-white mb-3 group-hover:text-[#F05A22] transition-colors">
-                {uc.title}
-              </h2>
-              <p className="text-[#64748B] dark:text-[#A1A1AA] mb-6 leading-relaxed">
-                {uc.description}
-              </p>
-              <span className="text-[#F05A22] font-semibold text-sm group-hover:gap-2 flex items-center gap-1 transition-all">
-                Read more →
-              </span>
+              <div className="absolute inset-0 bg-gradient-to-br from-[#8B5CF6]/0 to-[#8B5CF6]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-out z-0 pointer-events-none"></div>
+
+              <div className="relative z-10 flex flex-col gap-6">
+                <div className="flex h-20 w-20 items-center justify-center rounded-[24px] bg-white dark:bg-slate-950 text-4xl shadow-xl border border-slate-100 dark:border-slate-800 ring-1 ring-slate-900/5 dark:ring-white/5 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-6">
+                  {uc.icon}
+                </div>
+                
+                <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-4 transition-colors">
+                  {uc.title}
+                </h2>
+                <p className="text-lg leading-relaxed text-slate-600 dark:text-slate-400 font-medium">
+                  {uc.description}
+                </p>
+              </div>
+
+              <div className="relative z-10 mt-12">
+                <span className="inline-flex items-center gap-2 rounded-full bg-slate-100 dark:bg-slate-800 px-5 py-2.5 text-sm font-bold text-slate-900 dark:text-white transition-all group-hover:bg-[#F05A22] group-hover:text-white">
+                  Read the story
+                  <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">
+                    &rarr;
+                  </span>
+                </span>
+              </div>
             </Link>
           ))}
         </div>
       </section>
 
-      <CtaBanner />
+      <CtaBanner headline="Ready to get on the same page?" subtext="Free forever. No ads. 30-second setup." />
     </>
   );
 }

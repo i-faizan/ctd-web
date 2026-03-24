@@ -1,3 +1,4 @@
+/* eslint-disable react/no-unescaped-entities */
 import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata } from "@/lib/metadata";
@@ -89,15 +90,20 @@ export default function FeaturesPage() {
       />
 
       {/* Hero */}
-      <section className="bg-white dark:bg-[#0A0A0A] pt-24 pb-16 px-4">
-        <div className="max-w-4xl mx-auto text-center">
-          <p className="text-[#F05A22] font-semibold text-sm uppercase tracking-wider mb-4">
-            Every feature
-          </p>
-          <h1 className="text-4xl md:text-5xl font-bold text-[#0F172A] dark:text-white leading-tight mb-6">
-            Built for two, not twenty
+      <section className="relative overflow-hidden bg-slate-50 dark:bg-[#020617] pt-32 pb-20 px-6 lg:pt-48 lg:pb-32">
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] bg-gradient-to-b from-[#F05A22]/10 to-transparent blur-[120px] rounded-full pointer-events-none mix-blend-multiply dark:mix-blend-screen -z-10"></div>
+        <div className="max-w-5xl mx-auto text-center relative z-10 flex flex-col items-center">
+          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm mb-8 animate-in fade-in slide-in-from-bottom-4 duration-1000">
+            <span className="w-2 h-2 rounded-full bg-gradient-to-r from-[#F05A22] to-[#ff3883] animate-pulse"></span>
+            <span className="text-xs font-bold uppercase tracking-widest text-slate-900 dark:text-slate-300">
+              Every detail matters
+            </span>
+          </div>
+          <h1 className="text-5xl md:text-7xl font-extrabold tracking-tighter text-slate-900 dark:text-white leading-[1.05] animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-150">
+            Built for two, <br className="hidden md:block" />
+            <span className="text-transparent bg-clip-text bg-gradient-to-br from-slate-400 to-slate-600 dark:from-slate-300 dark:to-slate-600">not twenty.</span>
           </h1>
-          <p className="text-xl text-[#64748B] dark:text-[#A1A1AA] max-w-2xl mx-auto">
+          <p className="mt-8 text-xl text-slate-600 dark:text-slate-400 font-medium max-w-2xl mx-auto animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-300">
             Every feature in Couple Todo is designed for exactly two people
             managing a shared life. No enterprise bloat. No features you'll
             never use.
@@ -106,37 +112,42 @@ export default function FeaturesPage() {
       </section>
 
       {/* Features list */}
-      <section className="py-16 px-4">
-        <div className="max-w-6xl mx-auto space-y-24">
+      <section className="py-24 px-6 overflow-hidden">
+        <div className="max-w-7xl mx-auto space-y-32">
           {FEATURES.map((feature, i) => {
             const details = featureDetails[feature.slug];
             const isEven = i % 2 === 0;
             return (
               <div
                 key={feature.slug}
-                className={`flex flex-col gap-12 items-center ${
-                  isEven ? "md:flex-row" : "md:flex-row-reverse"
+                className={`flex flex-col gap-16 lg:gap-24 items-center ${
+                  isEven ? "lg:flex-row" : "lg:flex-row-reverse"
                 }`}
               >
                 {/* Visual card */}
-                <div className="flex-1 w-full">
+                <div className="flex-1 w-full relative group">
+                  <div className="absolute inset-0 bg-gradient-to-br from-[#F05A22]/0 to-[#F05A22]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-700 blur-2xl rounded-[40px] -z-10"></div>
+                  
                   <div
-                    className="rounded-3xl p-10 flex items-center justify-center min-h-[280px]"
-                    style={{
-                      background: `${feature.color}15`,
-                      border: `1px solid ${feature.color}30`,
-                    }}
+                    className="relative overflow-hidden rounded-[40px] p-12 flex flex-col items-center justify-center min-h-[400px] border border-slate-200/50 dark:border-slate-800/80 bg-white/60 dark:bg-slate-900/40 backdrop-blur-3xl shadow-xl transition-transform duration-700 hover:scale-[1.02]"
                   >
-                    <span className="text-8xl" role="img" aria-label={feature.title}>
-                      {feature.icon}
-                    </span>
+                    {/* Abstract Decorative Background */}
+                    <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full blur-[100px] opacity-20 pointer-events-none translate-x-1/3 -translate-y-1/3" style={{ backgroundColor: feature.color }}></div>
+                    <div className="absolute bottom-0 left-0 w-[500px] h-[500px] rounded-full blur-[100px] opacity-20 pointer-events-none -translate-x-1/3 translate-y-1/3" style={{ backgroundColor: feature.color }}></div>
+                    
+                    {/* Floating Icon Showcase */}
+                    <div className="relative z-10 w-32 h-32 rounded-[32px] bg-white dark:bg-slate-950 shadow-2xl border border-slate-100 dark:border-slate-800 flex items-center justify-center group-hover:rotate-12 group-hover:scale-110 transition-all duration-700">
+                      <span className="text-6xl" role="img" aria-label={feature.title}>
+                        {feature.icon}
+                      </span>
+                    </div>
                   </div>
                 </div>
 
-                {/* Text */}
-                <div className="flex-1">
+                {/* Text & Content */}
+                <div className="flex-1 max-w-xl mx-auto lg:mx-0">
                   <div
-                    className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium mb-4"
+                    className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full text-sm font-bold mb-6 border border-slate-200/50 dark:border-slate-700/50 shadow-sm uppercase tracking-widest"
                     style={{
                       background: `${feature.color}15`,
                       color: feature.color,
@@ -145,35 +156,48 @@ export default function FeaturesPage() {
                     <span>{feature.icon}</span>
                     <span>{feature.title}</span>
                   </div>
-                  <h2 className="text-3xl font-bold text-[#0F172A] dark:text-white mb-4">
+                  <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-6 leading-[1.1]">
                     {feature.headline}
                   </h2>
-                  <p className="text-[#64748B] dark:text-[#A1A1AA] mb-6">
+                  <p className="text-lg text-slate-600 dark:text-slate-400 font-medium mb-10 leading-relaxed">
                     {feature.description}
                   </p>
+                  
                   {details && (
-                    <>
-                      <ul className="space-y-2 mb-6">
+                    <div className="bg-slate-50 dark:bg-slate-900/60 rounded-3xl p-8 border border-slate-100 dark:border-slate-800">
+                      <ul className="space-y-4 mb-8">
                         {details.bullets.map((b) => (
-                          <li key={b} className="flex items-start gap-3">
-                            <span className="text-[#10B981] font-bold mt-0.5 flex-shrink-0">✓</span>
-                            <span className="text-[#0F172A] dark:text-[#E2E8F0] text-sm">
+                          <li key={b} className="flex items-start gap-4">
+                            <div className="flex-shrink-0 w-6 h-6 rounded-full bg-[#10B981]/10 flex items-center justify-center mt-0.5 border border-[#10B981]/20">
+                              <span className="text-[#10B981] font-bold text-xs">✓</span>
+                            </div>
+                            <span className="text-slate-800 dark:text-slate-200 font-medium">
                               {b}
                             </span>
                           </li>
                         ))}
                       </ul>
-                      <p className="text-sm italic text-[#64748B] dark:text-[#A1A1AA] mb-6 border-l-2 border-[#F05A22] pl-4">
-                        {details.why}
-                      </p>
-                    </>
+                      <div className="relative pl-6 py-2">
+                        <div className="absolute left-0 top-0 bottom-0 w-1 bg-gradient-to-b from-[#F05A22] to-transparent rounded-full"></div>
+                        <p className="text-sm italic text-slate-500 dark:text-slate-400 font-medium">
+                          <span className="font-semibold not-italic block mb-1 text-slate-700 dark:text-slate-300">Why it matters</span>
+                          "{details.why}"
+                        </p>
+                      </div>
+                    </div>
                   )}
-                  <Link
-                    href={`/features/${feature.slug}`}
-                    className="inline-flex items-center gap-1 text-[#F05A22] font-semibold hover:gap-2 transition-all"
-                  >
-                    Learn more about {feature.title} →
-                  </Link>
+
+                  <div className="mt-10">
+                    <Link
+                      href={`/features/${feature.slug}`}
+                      className="inline-flex items-center gap-2 text-[#F05A22] font-bold text-lg hover:gap-3 transition-all group"
+                    >
+                      Learn more about {feature.title} 
+                      <span aria-hidden="true" className="transition-transform group-hover:translate-x-1">
+                        &rarr;
+                      </span>
+                    </Link>
+                  </div>
                 </div>
               </div>
             );
@@ -181,7 +205,7 @@ export default function FeaturesPage() {
         </div>
       </section>
 
-      <CtaBanner headline="Ready to try every feature?" subtext="Free forever. Set up in 30 seconds." />
+      <CtaBanner headline="Ready to elevate your everyday?" subtext="Free forever. Set up in 30 seconds." />
     </>
   );
 }
