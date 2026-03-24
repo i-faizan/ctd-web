@@ -17,9 +17,9 @@ export default function Hero() {
             
             {/* SaaS Pill Badge */}
             <div className="animate-in fade-in slide-in-from-bottom-4 duration-1000 inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-slate-800 bg-white/40 dark:bg-slate-900/40 backdrop-blur-xl px-4 py-1.5 shadow-sm transition-all hover:bg-white dark:hover:bg-slate-900 mb-8">
-              <span className="flex h-1.5 w-1.5 items-center justify-center">
+              <span className="relative flex h-2 w-2 items-center justify-center">
                 <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#F05A22] opacity-75"></span>
-                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#F05A22]"></span>
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-[#F05A22]"></span>
               </span>
               <span className="text-[11px] font-semibold tracking-widest text-slate-900 dark:text-slate-300 uppercase">Available for iOS & Android</span>
             </div>
