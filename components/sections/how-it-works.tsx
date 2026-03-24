@@ -26,17 +26,17 @@ const STEPS = [
 
 export default function HowItWorks() {
   return (
-    <section id="how-it-works" className="scroll-mt-20 bg-white dark:bg-zinc-950 py-24">
+    <section id="how-it-works" className="scroll-mt-20 bg-white dark:bg-slate-950 py-24">
       <div className="mx-auto max-w-7xl px-6 lg:px-8">
         {/* Heading */}
         <div className="mx-auto mb-16 max-w-2xl text-center">
           <p className="mb-3 text-sm font-semibold uppercase tracking-widest text-[#F05A22]">
             Getting started
           </p>
-          <h2 className="text-3xl font-extrabold tracking-tight text-zinc-900 dark:text-white sm:text-4xl">
+          <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl">
             Up and running in under a minute.
           </h2>
-          <p className="mt-4 text-lg text-zinc-500 dark:text-zinc-400">
+          <p className="mt-4 text-lg text-slate-500 dark:text-slate-400">
             No tutorials. No onboarding calls. Just download, invite, and go.
           </p>
         </div>
@@ -65,7 +65,7 @@ export default function HowItWorks() {
           >
             Download Free — It Takes 30 Seconds
           </Link>
-          <p className="mt-4 text-sm font-medium text-zinc-500 dark:text-zinc-400">
+          <p className="mt-4 text-sm font-medium text-slate-500 dark:text-slate-400">
             iOS &amp; Android · Free forever · No credit card
           </p>
         </div>
@@ -80,7 +80,7 @@ function Step({
   step: (typeof STEPS)[number];
 }) {
   return (
-    <div className="flex flex-col items-center gap-6 text-center lg:items-center p-6 rounded-2xl transition hover:bg-zinc-50/50 dark:hover:bg-zinc-900/40">
+    <div className="flex flex-col items-center gap-6 text-center lg:items-center p-6 rounded-2xl transition hover:bg-slate-50/50 dark:hover:bg-slate-900/40">
       {/* Number circle */}
       <div className="relative flex h-20 w-20 shrink-0 items-center justify-center rounded-[24px] bg-gradient-to-b from-[#ff6d38] to-[#F05A22] shadow-[0_8px_30px_rgb(240,90,34,0.3)]">
         <span className="text-2xl font-black text-white">
@@ -89,7 +89,7 @@ function Step({
         {/* Icon badge */}
         <span
           aria-hidden="true"
-          className="absolute -bottom-2 -right-2 flex h-10 w-10 items-center justify-center rounded-[12px] bg-white dark:bg-zinc-800 shadow-md ring-1 ring-zinc-200 dark:ring-zinc-700 text-lg"
+          className="absolute -bottom-2 -right-2 flex h-10 w-10 items-center justify-center rounded-[12px] bg-white dark:bg-slate-800 shadow-md ring-1 ring-slate-200 dark:ring-slate-700 text-lg"
         >
           {step.icon}
         </span>
@@ -97,8 +97,8 @@ function Step({
 
       {/* Text */}
       <div className="max-w-xs mt-2">
-        <h3 className="text-xl font-bold text-zinc-900 dark:text-white">{step.title}</h3>
-        <p className="mt-3 text-sm leading-relaxed text-zinc-600 dark:text-zinc-400 font-medium">
+        <h3 className="text-xl font-bold text-slate-900 dark:text-white">{step.title}</h3>
+        <p className="mt-3 text-sm leading-relaxed text-slate-600 dark:text-slate-400 font-medium">
           {step.description}
         </p>
       </div>

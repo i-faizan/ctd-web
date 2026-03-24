@@ -14,7 +14,7 @@ export default function DownloadPage() {
   return (
     <>
       {/* Hero */}
-      <section className="min-h-screen flex items-center justify-center px-4 py-24 bg-gradient-to-br from-[#F9F6F7] via-white to-[#FFF1EC] dark:from-[#050505] dark:via-[#0A0A0A] dark:to-[#0F0805]">
+      <section className="min-h-screen flex items-center justify-center px-4 py-24 bg-gradient-to-br from-[#F9F6F7] via-white to-[#FFF1EC] dark:from-[#020617] dark:via-[#0A0A0A] dark:to-[#0F0805]">
         <div className="max-w-4xl mx-auto text-center">
           <div className="text-7xl mb-8">💑</div>
           <h1 className="text-4xl md:text-6xl font-bold text-[#0F172A] dark:text-white leading-tight mb-6">

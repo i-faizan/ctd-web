@@ -14,7 +14,7 @@ export default function CtaBanner({
   return (
     <section
       className={[
-        "relative overflow-hidden bg-zinc-950 border-t border-zinc-800",
+        "relative overflow-hidden bg-slate-950 border-t border-slate-800",
         className,
       ]
         .filter(Boolean)
@@ -40,20 +40,20 @@ export default function CtaBanner({
         </h2>
 
         {/* Subtext */}
-        <p className="mx-auto mt-8 max-w-2xl text-xl font-medium text-zinc-400">
+        <p className="mx-auto mt-8 max-w-2xl text-xl font-medium text-slate-400">
           {subtext}
         </p>
 
         {/* Store badges */}
         <div className="mt-12 flex flex-col items-center gap-5">
           <StoreBadges size="lg" className="justify-center drop-shadow-xl" />
-          <p className="text-sm font-medium tracking-wide text-zinc-500">
+          <p className="text-sm font-medium tracking-wide text-slate-500">
             iOS &amp; Android · 30-second setup · No credit card
           </p>
         </div>
 
         {/* Trust row */}
-        <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm font-medium text-zinc-400">
+        <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm font-medium text-slate-400">
           <span className="flex items-center gap-2">
             <svg className="h-4 w-4 text-[#F05A22]" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="3"><path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" /></svg> Free forever
           </span>
