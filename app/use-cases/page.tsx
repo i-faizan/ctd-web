@@ -5,6 +5,7 @@ import { buildMetadata } from "@/lib/metadata";
 import { USE_CASES } from "@/lib/constants";
 import { breadcrumbSchema } from "@/lib/schema";
 import CtaBanner from "@/components/sections/cta-banner";
+import { UseCaseGraphic } from "@/components/ui/use-case-graphic";
 
 export const metadata: Metadata = buildMetadata({
   title: "Who It's For — Couple Todo",
@@ -59,8 +60,11 @@ export default function UseCasesPage() {
               <div className="absolute inset-0 bg-gradient-to-br from-[#8B5CF6]/0 to-[#8B5CF6]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500 ease-out z-0 pointer-events-none"></div>
 
               <div className="relative z-10 flex flex-col gap-6">
-                <div className="flex h-20 w-20 items-center justify-center rounded-[24px] bg-white dark:bg-slate-950 text-4xl shadow-xl border border-slate-100 dark:border-slate-800 ring-1 ring-slate-900/5 dark:ring-white/5 transition-transform duration-500 group-hover:scale-110 group-hover:rotate-6">
-                  {uc.icon}
+                <div className="relative h-56 w-full rounded-3xl bg-slate-50 dark:bg-slate-950/50 border border-slate-100 dark:border-slate-800 overflow-hidden mb-4 flex items-center justify-center group-hover:scale-[1.02] transition-transform duration-500">
+                  <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_14px] pointer-events-none"></div>
+                  <div className="relative z-10 transform scale-90 sm:scale-100 transition-transform duration-700 group-hover:scale-105">
+                    <UseCaseGraphic slug={uc.slug} />
+                  </div>
                 </div>
                 
                 <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white mt-4 transition-colors">

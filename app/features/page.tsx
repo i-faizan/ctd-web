@@ -5,6 +5,7 @@ import { buildMetadata } from "@/lib/metadata";
 import { FEATURES } from "@/lib/constants";
 import { breadcrumbSchema } from "@/lib/schema";
 import CtaBanner from "@/components/sections/cta-banner";
+import { FeatureGraphic } from "@/components/ui/feature-graphic";
 
 export const metadata: Metadata = buildMetadata({
   title: "Features — Couple Todo",
@@ -135,11 +136,12 @@ export default function FeaturesPage() {
                     <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full blur-[100px] opacity-20 pointer-events-none translate-x-1/3 -translate-y-1/3" style={{ backgroundColor: feature.color }}></div>
                     <div className="absolute bottom-0 left-0 w-[500px] h-[500px] rounded-full blur-[100px] opacity-20 pointer-events-none -translate-x-1/3 translate-y-1/3" style={{ backgroundColor: feature.color }}></div>
                     
-                    {/* Floating Icon Showcase */}
-                    <div className="relative z-10 w-32 h-32 rounded-[32px] bg-white dark:bg-slate-950 shadow-2xl border border-slate-100 dark:border-slate-800 flex items-center justify-center group-hover:rotate-12 group-hover:scale-110 transition-all duration-700">
-                      <span className="text-6xl" role="img" aria-label={feature.title}>
-                        {feature.icon}
-                      </span>
+                    {/* Floating Mock UI Showcase */}
+                    <div className="relative z-10 w-[95%] sm:w-[85%] rounded-[32px] bg-slate-50/50 dark:bg-slate-950/50 border border-slate-100 dark:border-slate-800 shadow-[0_30px_60px_-15px_rgba(0,0,0,0.1)] dark:shadow-[0_40px_80px_-20px_rgba(0,0,0,0.6)] flex flex-col items-center justify-center p-12 transition-all duration-1000 group-hover:scale-105 group-hover:-rotate-2 group-hover:translate-y-2">
+                       <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_14px] pointer-events-none rounded-[32px]"></div>
+                       <div className="relative z-10 scale-[1.15] md:scale-[1.4] transform origin-center transition-transform duration-1000 group-hover:scale-[1.2] md:group-hover:scale-[1.5]">
+                         <FeatureGraphic slug={feature.slug} color={feature.color} />
+                       </div>
                     </div>
                   </div>
                 </div>

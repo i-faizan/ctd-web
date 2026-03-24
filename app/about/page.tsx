@@ -1,7 +1,7 @@
 /* eslint-disable react/no-unescaped-entities */
 import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/metadata";
-import { StoreBadges } from "@/components/store-badges";
+import CtaBanner from "@/components/sections/cta-banner";
 
 export const metadata: Metadata = buildMetadata({
   title: "About — Couple Todo",
@@ -36,32 +36,42 @@ export default function AboutPage() {
       </section>
 
       {/* Story */}
-      <section className="py-24 px-6">
-        <div className="max-w-3xl mx-auto">
-          <div className="prose prose-lg prose-slate dark:prose-invert max-w-none text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
-            <p className="text-2xl text-slate-900 dark:text-white font-semibold mb-8 leading-snug">
-              We tried every to-do app on the market. They were built for teams, for
-              projects, for individuals. Not for two people managing one shared life.
-            </p>
-            <p className="mb-6">
-              The language was wrong. The features were either too complex or too simple.
-              Nothing was built for exactly two people.
-            </p>
-            <p className="mb-6 font-bold text-xl text-[#F05A22]">
-              So we built it ourselves.
-            </p>
-            <p className="mb-6">
-              Couple Todo is a shared task manager designed from the ground up for two
-              people. Every feature — the assign-to Me/Partner/Both toggle, the
-              grocery mode with smart categories, the gentle nudge system, the
-              appreciation reactions — exists because we needed it ourselves or heard
-              from other couples that they did.
-            </p>
-            <p className="mb-6">
-              The app is free. It has no ads. It's invite-only and private by design.
-              We think the best relationship tool is one that quietly helps, never
-              gets in the way, and earns your attention rather than demanding it.
-            </p>
+      <section className="py-24 px-6 relative">
+        <div className="max-w-4xl mx-auto relative group">
+          <div className="absolute inset-0 bg-gradient-to-br from-[#3B82F6]/0 to-[#3B82F6]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-700 blur-2xl rounded-[40px] -z-10"></div>
+          
+          <div className="relative rounded-[40px] border border-slate-200/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 backdrop-blur-3xl shadow-xl p-10 md:p-16 overflow-hidden transition-all duration-700 hover:shadow-2xl">
+            {/* Dot pattern background */}
+            <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_14px] pointer-events-none"></div>
+             
+            {/* Ambient hover glow */}
+            <div className="absolute inset-0 bg-gradient-to-br from-[#3B82F6]/0 to-[#3B82F6]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-700 pointer-events-none"></div>
+            
+            <div className="relative z-10 prose prose-lg prose-slate dark:prose-invert max-w-none text-slate-600 dark:text-slate-300 leading-relaxed font-medium">
+              <p className="text-2xl text-slate-900 dark:text-white font-semibold mb-8 leading-snug">
+                We tried every to-do app on the market. They were built for teams, for
+                projects, for individuals. Not for two people managing one shared life.
+              </p>
+              <p className="mb-6">
+                The language was wrong. The features were either too complex or too simple.
+                Nothing was built for exactly two people.
+              </p>
+              <p className="mb-6 font-bold text-2xl text-[#3B82F6] dark:text-[#60A5FA]">
+                So we built it ourselves.
+              </p>
+              <p className="mb-6">
+                Couple Todo is a shared task manager designed from the ground up for two
+                people. Every feature — the assign-to Me/Partner/Both toggle, the
+                grocery mode with smart categories, the gentle nudge system, the
+                appreciation reactions — exists because we needed it ourselves or heard
+                from other couples that they did.
+              </p>
+              <p className="mb-6">
+                The app is free. It has no ads. It's invite-only and private by design.
+                We think the best relationship tool is one that quietly helps, never
+                gets in the way, and earns your attention rather than demanding it.
+              </p>
+            </div>
           </div>
         </div>
       </section>
@@ -70,11 +80,17 @@ export default function AboutPage() {
       <section className="py-24 px-6 overflow-hidden bg-slate-100/50 dark:bg-[#0B0F19] border-t border-slate-200 dark:border-slate-800/80">
         <div className="max-w-6xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm mb-6">
+              <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse"></span>
+              <span className="text-xs font-bold uppercase tracking-widest text-slate-900 dark:text-slate-300">
+                Core principles
+              </span>
+            </div>
+            <h2 className="text-4xl md:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white">
               What we believe
             </h2>
-            <p className="mt-4 text-lg text-slate-600 dark:text-slate-400 font-medium max-w-2xl mx-auto">
-              The core principles that guide how we build Couple Todo.
+            <p className="mt-6 text-xl text-slate-600 dark:text-slate-400 font-medium max-w-2xl mx-auto">
+              The foundational ideas that guide how we build Couple Todo.
             </p>
           </div>
           
@@ -98,19 +114,21 @@ export default function AboutPage() {
             ].map((v) => (
               <div
                 key={v.title}
-                className="group relative flex flex-col p-8 rounded-[32px] border border-slate-200/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 backdrop-blur-2xl shadow-sm transition-all duration-500 hover:-translate-y-2 hover:shadow-xl dark:hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.5)] hover:bg-white dark:hover:bg-slate-900 overflow-hidden"
+                className="group relative flex flex-col p-10 lg:p-12 rounded-[40px] border border-slate-200/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 backdrop-blur-2xl shadow-sm transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl dark:hover:shadow-[0_20px_40px_-10px_rgba(0,0,0,0.5)] hover:bg-white dark:hover:bg-slate-900 overflow-hidden"
               >
                 <div className="absolute inset-0 bg-gradient-to-br from-[#3B82F6]/0 to-[#3B82F6]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_14px] pointer-events-none opacity-50 group-hover:opacity-100 transition-opacity duration-500"></div>
                 
-                <div className="relative z-10 flex h-16 w-16 shrink-0 items-center justify-center rounded-[20px] bg-white dark:bg-slate-950 text-3xl shadow-sm border border-slate-100 dark:border-slate-800 ring-1 ring-slate-900/5 dark:ring-white/5 mb-6 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-500">
-                  {v.icon}
+                <div className="relative z-10 flex h-20 w-20 shrink-0 items-center justify-center rounded-3xl bg-white dark:bg-slate-950 text-4xl shadow-md border border-slate-100 dark:border-slate-800 ring-1 ring-slate-900/5 dark:ring-white/5 mb-8 group-hover:scale-110 group-hover:rotate-[8deg] transition-transform duration-500">
+                  <div className="absolute inset-0 bg-gradient-to-br from-[#3B82F6]/10 to-transparent rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                  <span className="relative z-10">{v.icon}</span>
                 </div>
                 
                 <div className="relative z-10">
-                  <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3">
+                  <h3 className="text-2xl font-extrabold text-slate-900 dark:text-white mb-4 group-hover:text-[#3B82F6] transition-colors">
                     {v.title}
                   </h3>
-                  <p className="text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
+                  <p className="text-lg text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
                     {v.body}
                   </p>
                 </div>
@@ -120,18 +138,10 @@ export default function AboutPage() {
         </div>
       </section>
 
-      {/* CTA */}
-      <section className="py-32 px-6 text-center">
-        <div className="max-w-xl mx-auto">
-          <h2 className="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-6">
-            Try it with your partner
-          </h2>
-          <p className="text-xl text-slate-600 dark:text-slate-400 font-medium mb-10">
-            Free forever. No ads. 30-second setup.
-          </p>
-          <StoreBadges size="lg" className="justify-center" />
-        </div>
-      </section>
+      <CtaBanner 
+        headline="Try it with your partner" 
+        subtext="Free forever. No ads. 30-second setup." 
+      />
     </>
   );
 }
