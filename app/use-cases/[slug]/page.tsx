@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { USE_CASES, FEATURES } from "@/lib/constants";
 import { buildMetadata } from "@/lib/metadata";
-import { breadcrumbSchema, faqSchema } from "@/lib/schema";
+import { breadcrumbSchema, faqSchema, useCasePageSchema } from "@/lib/schema";
 import CtaBanner from "@/components/sections/cta-banner";
 import { StoreBadges } from "@/components/store-badges";
 
@@ -235,6 +235,11 @@ export default async function UseCasePage({ params }: { params: Params }) {
               { name: "Use Cases", url: "/use-cases" },
               { name: useCase.title, url: `/use-cases/${slug}` },
             ]),
+            useCasePageSchema({
+              title: useCase.title,
+              slug,
+              description: useCase.description,
+            }),
             ...(content?.faq ? [faqSchema(content.faq)] : []),
           ]),
         }}

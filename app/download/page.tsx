@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/metadata";
 import { StoreBadges } from "@/components/store-badges";
 import { FEATURES } from "@/lib/constants";
+import { breadcrumbSchema, howToSchema, softwareApplicationSchema } from "@/lib/schema";
 
 export const metadata: Metadata = buildMetadata({
   title: "Download Couple Todo — Free for iOS & Android",
@@ -13,6 +14,19 @@ export const metadata: Metadata = buildMetadata({
 export default function DownloadPage() {
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify([
+            breadcrumbSchema([
+              { name: "Home", url: "/" },
+              { name: "Download", url: "/download" },
+            ]),
+            softwareApplicationSchema(),
+            howToSchema(),
+          ]),
+        }}
+      />
       {/* Hero Section */}
       <section className="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-slate-50 dark:bg-[#020617] pt-32 pb-24 px-6">
         {/* Ambient Lights */}

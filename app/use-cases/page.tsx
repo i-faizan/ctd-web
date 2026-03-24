@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata } from "@/lib/metadata";
 import { USE_CASES } from "@/lib/constants";
-import { breadcrumbSchema } from "@/lib/schema";
+import { breadcrumbSchema, itemListSchema } from "@/lib/schema";
 import CtaBanner from "@/components/sections/cta-banner";
 import { UseCaseGraphic } from "@/components/ui/use-case-graphic";
 
@@ -20,12 +20,20 @@ export default function UseCasesPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
+          __html: JSON.stringify([
             breadcrumbSchema([
               { name: "Home", url: "/" },
               { name: "Use Cases", url: "/use-cases" },
-            ])
-          ),
+            ]),
+            itemListSchema(
+              "Who Couple Todo Is For",
+              USE_CASES.map((uc, i) => ({
+                name: uc.title,
+                url: `/use-cases/${uc.slug}`,
+                position: i + 1,
+              }))
+            ),
+          ]),
         }}
       />
 

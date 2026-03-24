@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { buildMetadata } from "@/lib/metadata";
 import { FEATURES } from "@/lib/constants";
-import { breadcrumbSchema } from "@/lib/schema";
+import { breadcrumbSchema, itemListSchema } from "@/lib/schema";
 import CtaBanner from "@/components/sections/cta-banner";
 import { FeatureGraphic } from "@/components/ui/feature-graphic";
 
@@ -81,12 +81,20 @@ export default function FeaturesPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
+          __html: JSON.stringify([
             breadcrumbSchema([
               { name: "Home", url: "/" },
               { name: "Features", url: "/features" },
-            ])
-          ),
+            ]),
+            itemListSchema(
+              "Couple Todo Features",
+              FEATURES.map((f, i) => ({
+                name: f.title,
+                url: `/features/${f.slug}`,
+                position: i + 1,
+              }))
+            ),
+          ]),
         }}
       />
 

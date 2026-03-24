@@ -1,4 +1,10 @@
-import { SITE_NAME, SITE_URL, APP_STORE_URL, PLAY_STORE_URL } from "./constants";
+import {
+  SITE_NAME,
+  SITE_URL,
+  APP_STORE_URL,
+  PLAY_STORE_URL,
+  FEATURES,
+} from "./constants";
 
 export function softwareApplicationSchema() {
   return {
@@ -131,5 +137,192 @@ export function faqSchema(
         text: item.answer,
       },
     })),
+  };
+}
+
+/** CollectionPage schema for the blog index. */
+export function collectionPageSchema(
+  posts: Array<{ title: string; slug: string; description: string }>
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "Couple Todo Blog",
+    description:
+      "Practical advice on shared household management, chore division, couple communication, and the best apps for couples.",
+    url: `${SITE_URL}/blog`,
+    isPartOf: {
+      "@type": "WebSite",
+      name: SITE_NAME,
+      url: SITE_URL,
+    },
+    hasPart: posts.map((p) => ({
+      "@type": "Article",
+      headline: p.title,
+      description: p.description,
+      url: `${SITE_URL}/blog/${p.slug}`,
+    })),
+  };
+}
+
+/** ItemList schema for feature hub / comparison lists. */
+export function itemListSchema(
+  name: string,
+  items: Array<{ name: string; url: string; position: number }>
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name,
+    numberOfItems: items.length,
+    itemListElement: items.map((item) => ({
+      "@type": "ListItem",
+      position: item.position,
+      name: item.name,
+      url: `${SITE_URL}${item.url}`,
+    })),
+  };
+}
+
+/** HowTo schema for the "How it works" section and setup steps. */
+export function howToSchema() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "HowTo",
+    name: "How to get started with Couple Todo",
+    description:
+      "Set up Couple Todo in 30 seconds. Download, create an account, and invite your partner.",
+    totalTime: "PT1M",
+    step: [
+      {
+        "@type": "HowToStep",
+        position: 1,
+        name: "Download the app",
+        text: "Download Couple Todo for free from the App Store or Google Play.",
+        url: `${SITE_URL}/download`,
+      },
+      {
+        "@type": "HowToStep",
+        position: 2,
+        name: "Create your account",
+        text: "Sign up with email, Apple, or Google. Takes 30 seconds.",
+      },
+      {
+        "@type": "HowToStep",
+        position: 3,
+        name: "Invite your partner",
+        text: "Share your invite code. Your partner joins in one tap. You're paired and ready to go.",
+      },
+    ],
+  };
+}
+
+/** VideoObject schema for optional video embeds. */
+export function videoSchema({
+  name,
+  description,
+  thumbnailUrl,
+  uploadDate,
+  contentUrl,
+  duration,
+}: {
+  name: string;
+  description: string;
+  thumbnailUrl: string;
+  uploadDate: string;
+  contentUrl: string;
+  duration?: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "VideoObject",
+    name,
+    description,
+    thumbnailUrl,
+    uploadDate,
+    contentUrl,
+    duration: duration ?? "PT2M",
+    publisher: {
+      "@type": "Organization",
+      name: SITE_NAME,
+      logo: { "@type": "ImageObject", url: `${SITE_URL}/images/logo-orange.png` },
+    },
+  };
+}
+
+/** SameAs social profiles for Organization schema. */
+export function organizationSchemaFull() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: SITE_NAME,
+    url: SITE_URL,
+    logo: `${SITE_URL}/images/logo-orange.png`,
+    description:
+      "Couple Todo is the shared to-do list built exclusively for couples. Manage tasks, groceries, chores, and dates together.",
+    foundingDate: "2025",
+    sameAs: [
+      // Add social profiles as they become available
+    ],
+    contactPoint: {
+      "@type": "ContactPoint",
+      email: "hello@coupletodo.app",
+      contactType: "customer support",
+    },
+  };
+}
+
+/**
+ * Feature page schema — combines SoftwareApplication focus
+ * with a specific feature as the mainEntity's featureList.
+ */
+export function featurePageSchema(feature: {
+  title: string;
+  slug: string;
+  description: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: `${feature.title} — Couple Todo`,
+    description: feature.description,
+    url: `${SITE_URL}/features/${feature.slug}`,
+    isPartOf: {
+      "@type": "WebSite",
+      name: SITE_NAME,
+      url: SITE_URL,
+    },
+    about: {
+      "@type": "SoftwareApplication",
+      name: "Couple Todo",
+      featureList: feature.title,
+      applicationCategory: "ProductivityApplication",
+      operatingSystem: "iOS, Android",
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    },
+  };
+}
+
+/** Use case page schema. */
+export function useCasePageSchema(useCase: {
+  title: string;
+  slug: string;
+  description: string;
+}) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "WebPage",
+    name: `${useCase.title} — Couple Todo`,
+    description: useCase.description,
+    url: `${SITE_URL}/use-cases/${useCase.slug}`,
+    isPartOf: {
+      "@type": "WebSite",
+      name: SITE_NAME,
+      url: SITE_URL,
+    },
+    audience: {
+      "@type": "Audience",
+      audienceType: useCase.title,
+    },
   };
 }

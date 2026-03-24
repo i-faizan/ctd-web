@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/metadata";
 import { getAllPosts, getFeaturedPost, BLOG_CATEGORIES } from "@/lib/blog";
-import { breadcrumbSchema } from "@/lib/schema";
+import { breadcrumbSchema, collectionPageSchema } from "@/lib/schema";
 import PostCard from "@/components/blog/post-card";
 import CtaBanner from "@/components/sections/cta-banner";
 
@@ -21,12 +21,19 @@ export default function BlogPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
-          __html: JSON.stringify(
+          __html: JSON.stringify([
             breadcrumbSchema([
               { name: "Home", url: "/" },
               { name: "Blog", url: "/blog" },
-            ])
-          ),
+            ]),
+            collectionPageSchema(
+              allPosts.map((p) => ({
+                title: p.title,
+                slug: p.slug,
+                description: p.description,
+              }))
+            ),
+          ]),
         }}
       />
 

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { FEATURES } from "@/lib/constants";
 import { buildMetadata } from "@/lib/metadata";
-import { breadcrumbSchema, softwareApplicationSchema, faqSchema } from "@/lib/schema";
+import { breadcrumbSchema, softwareApplicationSchema, faqSchema, featurePageSchema } from "@/lib/schema";
 import CtaBanner from "@/components/sections/cta-banner";
 import { StoreBadges } from "@/components/store-badges";
 
@@ -285,6 +285,11 @@ export default async function FeaturePage({ params }: { params: Params }) {
               { name: feature.title, url: `/features/${slug}` },
             ]),
             softwareApplicationSchema(),
+            featurePageSchema({
+              title: feature.title,
+              slug,
+              description: feature.description,
+            }),
             ...(content?.faq ? [faqSchema(content.faq)] : []),
           ]),
         }}

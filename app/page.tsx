@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/metadata";
 import {
   softwareApplicationSchema,
-  organizationSchema,
+  organizationSchemaFull,
   websiteSchema,
+  howToSchema,
 } from "@/lib/schema";
+import { getFeaturedPost, getAllPosts } from "@/lib/blog";
 import Hero from "@/components/sections/hero";
 import SocialProofBar from "@/components/sections/social-proof-bar";
 import ProblemSolution from "@/components/sections/problem-solution";
@@ -13,6 +15,7 @@ import HowItWorks from "@/components/sections/how-it-works";
 import Testimonials from "@/components/sections/testimonials";
 import ComparisonTable from "@/components/sections/comparison-table";
 import CtaBanner from "@/components/sections/cta-banner";
+import FeaturedBlogPosts from "@/components/sections/featured-blog-posts";
 
 export const metadata: Metadata = buildMetadata({
   title: "Couple Todo — The Shared To-Do List Built for Two",
@@ -22,6 +25,8 @@ export const metadata: Metadata = buildMetadata({
 });
 
 export default function HomePage() {
+  const latestPosts = getAllPosts().slice(0, 3);
+
   return (
     <>
       <script
@@ -29,8 +34,9 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{
           __html: JSON.stringify([
             softwareApplicationSchema(),
-            organizationSchema(),
+            organizationSchemaFull(),
             websiteSchema(),
+            howToSchema(),
           ]),
         }}
       />
@@ -41,6 +47,7 @@ export default function HomePage() {
       <HowItWorks />
       <Testimonials />
       <ComparisonTable />
+      {latestPosts.length > 0 && <FeaturedBlogPosts posts={latestPosts} />}
       <CtaBanner />
     </>
   );
