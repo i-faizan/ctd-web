@@ -4,33 +4,16 @@ import { StoreBadges } from "@/components/store-badges";
 
 function HeartCheckIcon() {
   return (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
-    >
-      <path
-        d="M12 21C12 21 3 15.5 3 9C3 6.24 5.24 4 8 4C9.67 4 11.16 4.82 12 6.08C12.84 4.82 14.33 4 16 4C18.76 4 21 6.24 21 9C21 15.5 12 21 12 21Z"
-        fill="#F05A22"
-        opacity="0.3"
-      />
-      <path
-        d="M12 21C12 21 3 15.5 3 9C3 6.24 5.24 4 8 4C9.67 4 11.16 4.82 12 6.08C12.84 4.82 14.33 4 16 4C18.76 4 21 6.24 21 9C21 15.5 12 21 12 21Z"
-        stroke="#F05A22"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <path
-        d="M9 9.5L11 11.5L15 7.5"
-        stroke="#F05A22"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" className="transform transition-transform group-hover:scale-110">
+      <path d="M12 21C12 21 3 15.5 3 9C3 6.24 5.24 4 8 4C9.67 4 11.16 4.82 12 6.08C12.84 4.82 14.33 4 16 4C18.76 4 21 6.24 21 9C21 15.5 12 21 12 21Z" fill="url(#paint0_linear_footer)" opacity="0.2" />
+      <path d="M12 21C12 21 3 15.5 3 9C3 6.24 5.24 4 8 4C9.67 4 11.16 4.82 12 6.08C12.84 4.82 14.33 4 16 4C18.76 4 21 6.24 21 9C21 15.5 12 21 12 21Z" stroke="url(#paint0_linear_footer)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M9 10.5L11 12.5L15 8.5" stroke="url(#paint0_linear_footer)" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+      <defs>
+        <linearGradient id="paint0_linear_footer" x1="12" y1="4" x2="12" y2="21" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#F05A22" />
+          <stop offset="1" stopColor="#ec4899" />
+        </linearGradient>
+      </defs>
     </svg>
   );
 }
@@ -42,31 +25,32 @@ export function Footer() {
   ][];
 
   return (
-    <footer className="bg-[#0F172A] text-white">
-      {/* Main footer content */}
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 pt-16 pb-10">
-        <div className="grid grid-cols-1 gap-10 lg:grid-cols-5">
+    <footer className="relative bg-[#020617] text-white overflow-hidden border-t border-slate-800/80">
+      {/* Background Decor */}
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[600px] bg-gradient-to-t from-transparent to-[#F05A22]/5 blur-[120px] pointer-events-none mix-blend-screen"></div>
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,#ffffff05_1px,transparent_1px),linear-gradient(to_bottom,#ffffff05_1px,transparent_1px)] bg-[size:24px_24px] pointer-events-none"></div>
+      <div className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-[#F05A22] to-transparent opacity-20"></div>
+
+      <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-8 pt-24 pb-12">
+        <div className="grid grid-cols-1 gap-12 lg:grid-cols-5 xl:gap-8">
           {/* Brand column */}
           <div className="lg:col-span-2">
-            {/* Logo */}
             <Link
               href="/"
-              className="inline-flex items-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#F05A22] rounded-lg mb-3"
+              className="group inline-flex items-center gap-2.5 focus-visible:outline-none rounded-lg mb-6"
               aria-label="Couple Todo — Home"
             >
               <HeartCheckIcon />
-              <span className="text-lg font-bold tracking-tight text-[#F05A22]">
+              <span className="text-xl font-extrabold tracking-tight text-white group-hover:text-[#F05A22] transition-colors duration-300">
                 Couple Todo
               </span>
             </Link>
 
-            <p className="text-slate-400 text-sm leading-relaxed max-w-xs mb-6">
-              {SITE_TAGLINE}. The beautifully simple app built for two people
-              managing a life together.
+            <p className="text-slate-400 text-base font-medium leading-relaxed max-w-sm mb-8">
+              {SITE_TAGLINE}. The beautifully simple app built for two people managing a life together.
             </p>
 
-            {/* Store badges */}
-            <StoreBadges size="sm" />
+            <StoreBadges size="md" />
           </div>
 
           {/* Link columns */}
@@ -76,17 +60,20 @@ export function Footer() {
           >
             {linkCategories.map(([category, links]) => (
               <div key={category}>
-                <h3 className="text-xs font-semibold uppercase tracking-widest text-slate-500 mb-3">
+                <h3 className="text-sm font-bold text-white tracking-wider mb-6">
                   {category}
                 </h3>
-                <ul className="flex flex-col gap-2.5">
+                <ul className="flex flex-col gap-4">
                   {links.map((link) => (
                     <li key={link.href}>
                       <Link
                         href={link.href}
-                        className="text-sm text-slate-400 hover:text-white transition-colors duration-150 focus-visible:outline-none focus-visible:text-[#F05A22]"
+                        className="text-sm font-medium text-slate-400 hover:text-white transition-colors duration-300 focus-visible:outline-none flex items-center group"
                       >
-                        {link.label}
+                        <span className="relative">
+                          {link.label}
+                          <span className="absolute -bottom-1 left-0 w-0 h-px bg-gradient-to-r from-[#F05A22] to-[#ec4899] transition-all duration-300 group-hover:w-full"></span>
+                        </span>
                       </Link>
                     </li>
                   ))}
@@ -98,26 +85,26 @@ export function Footer() {
       </div>
 
       {/* Bottom bar */}
-      <div className="border-t border-slate-800">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p className="text-slate-500 text-sm text-center sm:text-left">
-            &copy; 2026 Couple Todo. Made with{" "}
-            <span className="text-[#F05A22]" aria-label="love">
+      <div className="relative z-10 border-t border-slate-800/60 bg-slate-900/20 backdrop-blur-3xl">
+        <div className="mx-auto max-w-7xl px-6 lg:px-8 py-6 flex flex-col md:flex-row items-center justify-between gap-4">
+          <p className="text-slate-500 text-sm font-medium text-center md:text-left">
+            &copy; {new Date().getFullYear()} Couple Todo. Made with{" "}
+            <span className="inline-block animate-pulse text-[#F05A22]" aria-label="love">
               ♥
             </span>{" "}
             for couples everywhere.
           </p>
-          <div className="flex items-center gap-4 text-xs text-slate-600">
+          <div className="flex items-center gap-6 text-sm font-medium text-slate-500">
             <Link
               href="/privacy"
-              className="hover:text-slate-400 transition-colors duration-150 focus-visible:outline-none focus-visible:text-[#F05A22]"
+              className="hover:text-white transition-colors duration-300 focus-visible:outline-none"
             >
               Privacy
             </Link>
-            <span aria-hidden="true">·</span>
+            <span aria-hidden="true" className="w-1 h-1 rounded-full bg-slate-700"></span>
             <Link
               href="/terms"
-              className="hover:text-slate-400 transition-colors duration-150 focus-visible:outline-none focus-visible:text-[#F05A22]"
+              className="hover:text-white transition-colors duration-300 focus-visible:outline-none"
             >
               Terms
             </Link>

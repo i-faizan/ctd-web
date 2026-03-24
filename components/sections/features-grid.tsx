@@ -12,7 +12,7 @@ export default function FeaturesGrid() {
         <div className="mx-auto mb-20 max-w-3xl text-center flex flex-col items-center">
           <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm mb-8 animate-in fade-in slide-in-from-bottom-4 duration-1000">
             <span className="w-2.5 h-2.5 rounded-full bg-gradient-to-r from-[#F05A22] to-[#ff3883]"></span>
-            <span className="text-xs font-bold uppercase tracking-widest text-slate-900 dark:text-锌-300">
+            <span className="text-xs font-bold uppercase tracking-widest text-slate-900 dark:text-slate-300">
               The Solution
             </span>
           </div>
