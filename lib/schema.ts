@@ -266,7 +266,7 @@ export function organizationSchemaFull() {
     ],
     contactPoint: {
       "@type": "ContactPoint",
-      email: "hello@coupletodo.app",
+      email: "hello@coupletodo.com",
       contactType: "customer support",
     },
   };

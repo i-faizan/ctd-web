@@ -109,7 +109,7 @@ export default function PrivacyPage() {
               <li><strong>Portability</strong> — receive your data in a portable format</li>
               <li><strong>Objection</strong> — object to certain processing activities</li>
             </ul>
-            <p>To exercise any of these rights, email us at privacy@coupletodo.app</p>
+            <p>To exercise any of these rights, email us at privacy@coupletodo.com</p>
           </section>
 
           <section>
@@ -143,7 +143,7 @@ export default function PrivacyPage() {
             <h2>Contact</h2>
             <p>
               For privacy questions or data requests, contact us at{" "}
-              <a href="mailto:privacy@coupletodo.app">privacy@coupletodo.app</a>.
+              <a href="mailto:privacy@coupletodo.com">privacy@coupletodo.com</a>.
             </p>
           </section>
         </div>

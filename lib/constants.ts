@@ -1,4 +1,4 @@
-export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://coupletodo.app";
+export const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://coupletodo.com";
 export const SITE_NAME = "Couple Todo";
 export const SITE_TAGLINE = "The To-Do List Built for Two";
 export const SITE_DESCRIPTION =

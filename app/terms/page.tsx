@@ -138,7 +138,7 @@ export default function TermsPage() {
             <h2>Contact</h2>
             <p>
               Questions about these Terms? Email us at{" "}
-              <a href="mailto:hello@coupletodo.app">hello@coupletodo.app</a>.
+              <a href="mailto:hello@coupletodo.com">hello@coupletodo.com</a>.
             </p>
           </section>
         </div>
