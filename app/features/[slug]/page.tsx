@@ -291,43 +291,58 @@ export default async function FeaturePage({ params }: { params: Params }) {
       />
 
       {/* Hero */}
-      <section className="pt-24 pb-16 px-4 bg-white dark:bg-[#0A0A0A]">
-        <div className="max-w-5xl mx-auto">
-          <nav className="flex items-center gap-2 text-sm text-[#64748B] mb-8">
-            <Link href="/" className="hover:text-[#F05A22]">Home</Link>
-            <span>/</span>
-            <Link href="/features" className="hover:text-[#F05A22]">Features</Link>
-            <span>/</span>
-            <span className="text-[#0F172A] dark:text-white">{feature.title}</span>
+      <section className="relative overflow-hidden bg-slate-50 dark:bg-[#020617] pt-32 pb-20 px-6 lg:pt-40 lg:pb-32 border-b border-slate-200/50 dark:border-slate-800/80">
+        <div 
+          className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] blur-[120px] rounded-full pointer-events-none mix-blend-multiply dark:mix-blend-screen -z-10 animate-in fade-in duration-1000"
+          style={{ background: `linear-gradient(to bottom, ${feature.color}30, transparent)` }}
+        ></div>
+        <div className="max-w-6xl mx-auto relative z-10">
+          <nav className="flex items-center gap-2 text-sm font-semibold text-slate-500 mb-10 animate-in fade-in slide-in-from-left-4 duration-700">
+            <Link href="/" className="hover:text-slate-900 dark:hover:text-white transition-colors">Home</Link>
+            <span className="text-slate-300 dark:text-slate-700">/</span>
+            <Link href="/features" className="hover:text-slate-900 dark:hover:text-white transition-colors">Features</Link>
+            <span className="text-slate-300 dark:text-slate-700">/</span>
+            <span className="text-slate-900 dark:text-white">{feature.title}</span>
           </nav>
 
-          <div className="flex flex-col md:flex-row gap-12 items-center">
-            <div className="flex-1">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
+            <div className="flex-1 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-150">
               <div
-                className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-sm font-medium mb-6"
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest mb-8 border border-current shadow-sm"
                 style={{ background: `${feature.color}15`, color: feature.color }}
               >
                 <span>{feature.icon}</span>
                 <span>{feature.title}</span>
               </div>
-              <h1 className="text-4xl md:text-5xl font-bold text-[#0F172A] dark:text-white leading-tight mb-6">
+              <h1 className="text-5xl md:text-6xl lg:text-7xl font-extrabold text-slate-900 dark:text-white leading-[1.05] tracking-tight mb-8">
                 {feature.headline}
               </h1>
-              <p className="text-xl text-[#64748B] dark:text-[#A1A1AA] mb-8">
+              <p className="text-xl text-slate-600 dark:text-slate-400 font-medium leading-relaxed mb-10 max-w-xl">
                 {feature.description}
               </p>
               <div className="flex flex-col sm:flex-row gap-4">
-                <StoreBadges size="md" />
+                <StoreBadges size="lg" />
               </div>
             </div>
-            <div className="flex-1 flex items-center justify-center">
+            
+            <div className="flex-1 flex items-center justify-center relative group animate-in fade-in zoom-in-95 duration-1000 delay-300">
+              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 blur-3xl rounded-full" style={{ backgroundColor: `${feature.color}30` }}></div>
               <div
-                className="w-full max-w-sm rounded-3xl p-16 flex items-center justify-center"
-                style={{ background: `${feature.color}12`, border: `1px solid ${feature.color}25` }}
+                className="relative w-full aspect-square max-w-lg rounded-[40px] md:rounded-[64px] flex items-center justify-center border border-slate-200/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 backdrop-blur-3xl shadow-xl overflow-hidden transition-transform duration-700 group-hover:scale-[1.02]"
               >
-                <span className="text-9xl" role="img" aria-label={feature.title}>
-                  {feature.icon}
-                </span>
+                <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_14px] pointer-events-none opacity-50"></div>
+                
+                <div 
+                  className="absolute inset-0 opacity-10 transition-opacity duration-700 group-hover:opacity-20"
+                  style={{ backgroundImage: `linear-gradient(to bottom right, transparent, ${feature.color})` }}
+                ></div>
+
+                <div className="relative z-10 w-48 h-48 md:w-64 md:h-64 rounded-full bg-white dark:bg-slate-950 flex items-center justify-center shadow-2xl border border-slate-100 dark:border-slate-800 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-700">
+                  <div className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-10 transition-opacity duration-700 delay-100" style={{ backgroundColor: feature.color }}></div>
+                  <span className="text-8xl md:text-9xl drop-shadow-md" role="img" aria-label={feature.title}>
+                    {feature.icon}
+                  </span>
+                </div>
               </div>
             </div>
           </div>
@@ -336,16 +351,38 @@ export default async function FeaturePage({ params }: { params: Params }) {
 
       {/* Deep dive sections */}
       {content && (
-        <section className="py-20 px-4">
-          <div className="max-w-4xl mx-auto space-y-16">
+        <section className="py-24 px-6 relative">
+          <div className="max-w-6xl mx-auto space-y-12 md:space-y-16">
             {content.sections.map((section, i) => (
-              <div key={i} className="border-l-4 pl-8" style={{ borderColor: feature.color }}>
-                <h2 className="text-2xl font-bold text-[#0F172A] dark:text-white mb-4">
-                  {section.heading}
-                </h2>
-                <p className="text-lg text-[#64748B] dark:text-[#A1A1AA] leading-relaxed">
-                  {section.body}
-                </p>
+              <div 
+                key={i} 
+                className="group relative flex flex-col md:flex-row items-center gap-10 md:gap-16 p-8 md:p-12 rounded-[40px] border border-slate-200/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 backdrop-blur-2xl shadow-sm transition-all duration-500 hover:shadow-xl dark:hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.5)] hover:-translate-y-1 hover:bg-white dark:hover:bg-slate-900 overflow-hidden"
+              >
+                <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_14px] pointer-events-none opacity-30 group-hover:opacity-100 transition-opacity duration-700"></div>
+                <div 
+                  className="absolute inset-0 opacity-0 group-hover:opacity-5 transition-opacity duration-700 ease-out z-0 pointer-events-none"
+                  style={{ backgroundImage: `linear-gradient(to right, transparent, ${feature.color})` }}
+                ></div>
+
+                <div 
+                  className="hidden md:flex flex-shrink-0 w-20 h-20 rounded-3xl items-center justify-center text-3xl font-bold shadow-sm border border-slate-100 dark:border-slate-800 group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-500 relative z-10 bg-white dark:bg-slate-950"
+                  style={{ color: feature.color }}
+                >
+                  {i + 1}
+                </div>
+
+                <div className="relative z-10">
+                  <h2 
+                    className="text-3xl font-extrabold text-slate-900 dark:text-white mb-6 transition-colors duration-300 group-hover:text-[var(--feature-color)] flex items-center" 
+                    style={{ "--feature-color": feature.color } as React.CSSProperties}
+                  >
+                    <span className="md:hidden text-2xl mr-3" style={{ color: feature.color }}>{i + 1}.</span>
+                    <span>{section.heading}</span>
+                  </h2>
+                  <p className="text-lg text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
+                    {section.body}
+                  </p>
+                </div>
               </div>
             ))}
           </div>
@@ -354,21 +391,25 @@ export default async function FeaturePage({ params }: { params: Params }) {
 
       {/* FAQ */}
       {content?.faq && content.faq.length > 0 && (
-        <section className="py-16 px-4 bg-[#F8FAFC] dark:bg-[#0D0D0F]">
-          <div className="max-w-3xl mx-auto">
-            <h2 className="text-3xl font-bold text-[#0F172A] dark:text-white mb-10 text-center">
-              Common questions
-            </h2>
-            <div className="space-y-6">
+        <section className="py-24 px-6 bg-slate-100/50 dark:bg-[#0B0F19] border-t border-slate-200 dark:border-slate-800/80">
+          <div className="max-w-4xl mx-auto">
+            <div className="text-center mb-16">
+              <h2 className="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                Frequently asked questions
+              </h2>
+            </div>
+            <div className="grid gap-6">
               {content.faq.map((item, i) => (
                 <div
                   key={i}
-                  className="bg-white dark:bg-[#121214] rounded-2xl p-6 border border-[#E2E8F0] dark:border-[#222226]"
+                  className="group bg-white/80 dark:bg-slate-900/80 rounded-[32px] p-8 md:p-10 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-lg transition-all duration-500 hover:-translate-y-1 backdrop-blur-xl"
                 >
-                  <h3 className="font-semibold text-[#0F172A] dark:text-white mb-3">
+                  <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-4 group-hover:text-[#F05A22] transition-colors">
                     {item.question}
                   </h3>
-                  <p className="text-[#64748B] dark:text-[#A1A1AA]">{item.answer}</p>
+                  <p className="text-lg text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
+                    {item.answer}
+                  </p>
                 </div>
               ))}
             </div>
@@ -378,28 +419,34 @@ export default async function FeaturePage({ params }: { params: Params }) {
 
       {/* Related features */}
       {related.length > 0 && (
-        <section className="py-16 px-4">
-          <div className="max-w-5xl mx-auto">
-            <h2 className="text-2xl font-bold text-[#0F172A] dark:text-white mb-8">
-              Related features
-            </h2>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
+        <section className="py-24 px-6">
+          <div className="max-w-6xl mx-auto">
+            <div className="flex items-center gap-4 mb-12">
+              <h2 className="text-3xl font-extrabold text-slate-900 dark:text-white">
+                Explore related features
+              </h2>
+              <div className="h-px flex-1 bg-gradient-to-r from-slate-200 dark:from-slate-800 to-transparent"></div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
               {related.map((f) => (
                 <Link
                   key={f.slug}
                   href={`/features/${f.slug}`}
-                  className="group bg-white dark:bg-[#121214] rounded-2xl p-6 border border-[#E2E8F0] dark:border-[#222226] hover:border-[#F05A22]/40 hover:shadow-md transition-all"
+                  className="group relative flex flex-col p-8 rounded-[32px] border border-slate-200/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 backdrop-blur-2xl shadow-sm transition-all duration-500 hover:shadow-xl dark:hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.5)] hover:-translate-y-2 hover:bg-white dark:hover:bg-slate-900 overflow-hidden"
                 >
+                  <div className="absolute inset-0 bg-gradient-to-br from-[#F05A22]/0 to-[#F05A22]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                  
                   <div
-                    className="w-12 h-12 rounded-xl flex items-center justify-center text-2xl mb-4"
-                    style={{ background: `${f.color}15` }}
+                    className="relative z-10 w-16 h-16 rounded-2xl flex items-center justify-center text-3xl mb-6 border border-current shadow-sm group-hover:scale-110 group-hover:rotate-[8deg] transition-transform duration-500 bg-white dark:bg-slate-950"
+                    style={{ color: f.color }}
                   >
+                    <div className="absolute inset-0 opacity-10 rounded-2xl" style={{ backgroundColor: f.color }}></div>
                     {f.icon}
                   </div>
-                  <h3 className="font-semibold text-[#0F172A] dark:text-white mb-2">
+                  <h3 className="relative z-10 text-xl font-extrabold text-slate-900 dark:text-white mb-3 group-hover:text-[#F05A22] transition-colors">
                     {f.title}
                   </h3>
-                  <p className="text-sm text-[#64748B] dark:text-[#A1A1AA]">
+                  <p className="relative z-10 text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
                     {f.description}
                   </p>
                 </Link>
@@ -409,7 +456,10 @@ export default async function FeaturePage({ params }: { params: Params }) {
         </section>
       )}
 
-      <CtaBanner />
+      <CtaBanner 
+        headline="Ready to elevate your everyday?" 
+        subtext="Free forever. No ads. 30-second setup." 
+      />
     </>
   );
 }
