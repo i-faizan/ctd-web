@@ -160,6 +160,7 @@ export const FOOTER_LINKS = {
   Resources: [
     { label: "Blog", href: "/blog" },
     { label: "About", href: "/about" },
+    { label: "Support", href: "/support" },
   ],
   Legal: [
     { label: "Privacy Policy", href: "/privacy" },
