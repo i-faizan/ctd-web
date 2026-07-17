@@ -22,6 +22,26 @@ export default function HourStoryLayout({
       </header>
       <main className="flex-1">{children}</main>
       <footer className="border-t border-slate-200 dark:border-slate-800 py-6 px-4 text-center text-sm text-slate-500 dark:text-slate-400">
+        <nav className="flex justify-center gap-6 mb-3">
+          <Link
+            href="/hourstory/support"
+            className="hover:text-slate-900 dark:hover:text-white transition-colors"
+          >
+            Support
+          </Link>
+          <Link
+            href="/hourstory/privacy"
+            className="hover:text-slate-900 dark:hover:text-white transition-colors"
+          >
+            Privacy
+          </Link>
+          <Link
+            href="/hourstory/terms"
+            className="hover:text-slate-900 dark:hover:text-white transition-colors"
+          >
+            Terms
+          </Link>
+        </nav>
         © {new Date().getFullYear()} HourStory. All rights reserved.
       </footer>
     </div>
