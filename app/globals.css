@@ -1,56 +1,129 @@
 @import "tailwindcss";
 
 @theme inline {
-  /* Brand colors */
-  --color-primary: #F05A22;
-  --color-primary-hover: #D94F1E;
-  --color-primary-dark: #FF5A1F;
+  /* ── Surfaces ── */
+  --color-paper: var(--paper);
+  --color-card: var(--card);
+  --color-raise: var(--raise);
 
-  /* Backgrounds */
-  --color-bg-page: var(--background);
-  --color-bg-card: var(--card);
-  --color-bg-page-dark: var(--background-dark);
-  --color-bg-card-dark: var(--card-dark);
+  /* ── Text ── */
+  --color-ink: var(--ink);
+  --color-soft: var(--soft);
+  --color-faint: var(--faint);
 
-  /* Text */
-  --color-text-primary: var(--foreground);
-  --color-text-secondary: var(--muted-foreground);
-  --color-text-primary-dark: var(--foreground-dark);
-  --color-text-secondary-dark: var(--muted-foreground-dark);
+  /* ── Lines ── */
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
 
-  /* Borders */
-  --color-border: var(--border);
-  --color-border-dark: var(--border-dark);
+  /* ── Brand: the two of you ── */
+  --color-ember: var(--ember);
+  --color-ember-deep: var(--ember-deep);
+  --color-rose: var(--rose);
 
-  /* Feature accent colors */
-  --color-green: #10B981;
-  --color-blue: #3B82F6;
-  --color-purple: #8B5CF6;
-  --color-pink: #EC4899;
-  --color-orange: #F05A22;
-  --color-amber: #F59E0B;
+  /* ── Feature accents ── */
+  --color-leaf: var(--leaf);
+  --color-sky: var(--sky);
+  --color-violet: var(--violet);
+  --color-honey: var(--honey);
 
-  /* Font */
-  --font-sans: var(--font-inter);
+  /* ── Fonts ── */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), ui-serif, Georgia, serif;
+
+  /* ── Fluid display sizes ── */
+  --text-display: clamp(2.75rem, 2.5vw + 2rem, 4.75rem);
+  --text-display--line-height: 1.02;
+  --text-display--letter-spacing: -0.03em;
+  --text-hero: clamp(3rem, 6.5vw + 1rem, 6.5rem);
+  --text-hero--line-height: 0.98;
+  --text-hero--letter-spacing: -0.035em;
+  --text-title: clamp(2rem, 2vw + 1.25rem, 3.25rem);
+  --text-title--line-height: 1.06;
+  --text-title--letter-spacing: -0.025em;
+  --text-lede: clamp(1.125rem, 0.5vw + 1rem, 1.375rem);
+  --text-lede--line-height: 1.55;
+
+  /* ── Shadows ── */
+  --shadow-card: 0 1px 2px rgb(28 22 16 / 0.05), 0 8px 24px -12px rgb(28 22 16 / 0.12);
+  --shadow-pop: 0 2px 4px rgb(28 22 16 / 0.06), 0 20px 48px -16px rgb(28 22 16 / 0.22);
+  --shadow-phone: 0 24px 48px -12px rgb(28 22 16 / 0.28), 0 64px 128px -32px rgb(240 90 34 / 0.18);
+
+  /* ── Motion ── */
+  --animate-marquee: marquee 36s linear infinite;
+  --animate-float: float 7s ease-in-out infinite;
+  --animate-float-late: float 7s ease-in-out 3.5s infinite;
+  --animate-heartbeat: heartbeat 2.4s ease-in-out infinite;
+
+  --ease-out-soft: cubic-bezier(0.21, 0.47, 0.32, 0.98);
 }
 
 :root {
-  --background: #FAFAFA;
-  --foreground: #09090B;
-  --card: #FFFFFF;
-  --card-foreground: #09090B;
-  --border: #E4E4E7;
-  --muted-foreground: #71717A;
+  --paper: #faf7f2;
+  --card: #ffffff;
+  --raise: #f3ede4;
+  --ink: #211a14;
+  --soft: #6f6459;
+  --faint: #a79a8d;
+  --line: #e9e1d5;
+  --line-strong: #d9cebe;
+  --ember: #f05a22;
+  --ember-deep: #d94f1e;
+  --rose: #e0447c;
+  --leaf: #10b981;
+  --sky: #3b82f6;
+  --violet: #8b5cf6;
+  --honey: #f59e0b;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #09090B;
-    --foreground: #FAFAFA;
-    --card: #18181B;
-    --card-foreground: #FAFAFA;
-    --border: #27272A;
-    --muted-foreground: #A1A1AA;
+    --paper: #141110;
+    --card: #1d1917;
+    --raise: #262019;
+    --ink: #f4ede5;
+    --soft: #a89d92;
+    --faint: #746a60;
+    --line: #2b2521;
+    --line-strong: #3b332c;
+    --ember: #ff6a2c;
+    --ember-deep: #f05a22;
+    --rose: #f0619b;
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes heartbeat {
+  0%,
+  40%,
+  100% {
+    transform: scale(1);
+  }
+  10% {
+    transform: scale(1.18);
+  }
+  20% {
+    transform: scale(1);
+  }
+  30% {
+    transform: scale(1.12);
   }
 }
 
@@ -63,43 +136,89 @@ html {
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
+  background: var(--paper);
+  color: var(--ink);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  overflow-x: clip;
 }
 
-/* Prose styles for blog content */
+/* Serif display headlines */
+.font-display {
+  font-variation-settings: "opsz" 72;
+}
+
+/* Grain texture overlay — adds warmth to flat color fields */
+.grain {
+  position: relative;
+  isolation: isolate;
+}
+
+.grain::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.35;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='linear' slope='0.05'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Underline flourish for serif emphasis words */
+.underline-swash {
+  background-image: linear-gradient(to right, var(--ember), var(--rose));
+  background-repeat: no-repeat;
+  background-size: 100% 0.09em;
+  background-position: 0 96%;
+  padding-bottom: 0.04em;
+}
+
+/* Focus */
+:focus-visible {
+  outline: 2px solid var(--ember);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: rgb(240 90 34 / 0.2);
+}
+
+/* ── Prose styles for blog content ── */
 .prose {
-  max-width: 65ch;
-  color: var(--foreground);
+  max-width: 68ch;
+  color: var(--ink);
 }
 
 .prose h2 {
-  font-size: 1.75rem;
-  font-weight: 700;
+  font-family: var(--font-fraunces), Georgia, serif;
+  font-size: 1.875rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
   margin-top: 2.5rem;
   margin-bottom: 1rem;
-  color: var(--foreground);
-  scroll-margin-top: 5rem;
+  color: var(--ink);
+  scroll-margin-top: 6rem;
 }
 
 .prose h3 {
   font-size: 1.25rem;
-  font-weight: 600;
+  font-weight: 700;
+  letter-spacing: -0.01em;
   margin-top: 2rem;
   margin-bottom: 0.75rem;
-  color: var(--foreground);
-  scroll-margin-top: 5rem;
+  color: var(--ink);
+  scroll-margin-top: 6rem;
 }
 
 .prose p {
   margin-bottom: 1.25rem;
-  line-height: 1.75;
+  line-height: 1.8;
   font-size: 1.0625rem;
 }
 
-.prose ul, .prose ol {
+.prose ul,
+.prose ol {
   margin-bottom: 1.25rem;
   padding-left: 1.5rem;
 }
@@ -117,27 +236,32 @@ body {
   list-style-type: decimal;
 }
 
+.prose li::marker {
+  color: var(--ember);
+}
+
 .prose strong {
-  font-weight: 600;
-  color: var(--foreground);
+  font-weight: 650;
+  color: var(--ink);
 }
 
 .prose a {
-  color: #F05A22;
+  color: var(--ember);
   text-decoration: underline;
-  text-decoration-color: rgba(240, 90, 34, 0.4);
-  text-underline-offset: 2px;
+  text-decoration-color: color-mix(in srgb, var(--ember) 40%, transparent);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 150ms ease;
 }
 
 .prose a:hover {
-  text-decoration-color: #F05A22;
+  text-decoration-color: var(--ember);
 }
 
 .prose blockquote {
-  border-left: 3px solid #F05A22;
+  border-left: 3px solid var(--ember);
   padding-left: 1.25rem;
   font-style: italic;
-  color: #64748B;
+  color: var(--soft);
   margin: 1.5rem 0;
 }
 
@@ -149,24 +273,24 @@ body {
 }
 
 .prose th {
-  background: #F1F5F9;
-  font-weight: 600;
+  background: var(--raise);
+  font-weight: 650;
   padding: 0.75rem 1rem;
   text-align: left;
-  border: 1px solid #E2E8F0;
+  border: 1px solid var(--line);
 }
 
 .prose td {
   padding: 0.75rem 1rem;
-  border: 1px solid #E2E8F0;
+  border: 1px solid var(--line);
 }
 
 .prose tr:nth-child(even) td {
-  background: #F8FAFC;
+  background: color-mix(in srgb, var(--raise) 50%, transparent);
 }
 
 .prose code {
-  background: #F1F5F9;
+  background: var(--raise);
   padding: 0.125rem 0.375rem;
   border-radius: 0.25rem;
   font-size: 0.875em;
@@ -174,10 +298,10 @@ body {
 }
 
 .prose pre {
-  background: #0F172A;
-  color: #E2E8F0;
+  background: #1d1917;
+  color: #f4ede5;
   padding: 1.25rem;
-  border-radius: 0.5rem;
+  border-radius: 0.75rem;
   overflow-x: auto;
   margin-bottom: 1.5rem;
 }
@@ -188,46 +312,11 @@ body {
   font-size: 0.875rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  .prose {
-    color: #FFFFFF;
-  }
-
-  .prose h2, .prose h3 {
-    color: #FFFFFF;
-  }
-
-  .prose strong {
-    color: #FFFFFF;
-  }
-
-  .prose blockquote {
-    color: #A1A1AA;
-  }
-
-  .prose th {
-    background: #1E1E22;
-    border-color: #222226;
-    color: #FFFFFF;
-  }
-
-  .prose td {
-    border-color: #222226;
-  }
-
-  .prose tr:nth-child(even) td {
-    background: #121214;
-  }
-
-  .prose code {
-    background: #1E1E22;
-    color: #E2E8F0;
-  }
-}
-
-/* Reduced motion */
+/* ── Reduced motion ── */
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;

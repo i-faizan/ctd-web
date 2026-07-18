@@ -42,7 +42,7 @@ export default function AuthorBio({ name, date, readingTime }: AuthorBioProps) {
       {/* Avatar circle with author initial */}
       <div
         className={[
-          "flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-full text-sm font-bold text-white shadow-sm",
+          "flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-bold text-white shadow-sm",
           avatarColor,
         ].join(" ")}
         aria-label={`${name}'s avatar`}
@@ -52,8 +52,8 @@ export default function AuthorBio({ name, date, readingTime }: AuthorBioProps) {
 
       {/* Meta text */}
       <div className="flex flex-col leading-tight">
-        <span className="text-sm font-semibold text-slate-800">{name}</span>
-        <div className="flex items-center gap-1.5 text-xs text-slate-400">
+        <span className="text-sm font-bold text-ink">{name}</span>
+        <div className="flex items-center gap-1.5 text-xs font-medium text-faint">
           <time dateTime={date}>{formattedDate}</time>
           <span aria-hidden="true">·</span>
           <span>{readingTime}</span>

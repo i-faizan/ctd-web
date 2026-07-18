@@ -1,91 +1,75 @@
+import { Reveal, Stagger, StaggerItem } from "@/components/motion";
+
 const TESTIMONIALS = [
   {
-    quote:
-      "We finally stopped arguing about whose turn it was to buy milk. Couple Todo made it obvious who owns what.",
+    quote: "We finally stopped arguing about whose turn it was to buy milk. It's just obvious now who owns what.",
     names: "Sarah & James",
     years: 3,
+    tilt: "md:-rotate-1",
   },
   {
-    quote:
-      "The grocery mode is genuinely life-changing. We shop separately now and never buy duplicates.",
+    quote: "Grocery mode is genuinely life-changing. We split up in the store and never buy duplicates anymore.",
     names: "Priya & Dev",
     years: 5,
+    tilt: "md:rotate-1 md:translate-y-4",
   },
   {
-    quote:
-      "I love that I can nudge my partner without it feeling passive-aggressive. The tone options are perfect.",
+    quote: "I can nudge my partner without it feeling passive-aggressive. The tone options are weirdly perfect.",
     names: "Emma & Chris",
     years: 2,
+    tilt: "md:-rotate-[0.5deg]",
   },
 ] as const;
 
 export default function Testimonials() {
   return (
-    <section className="bg-slate-50 dark:bg-slate-950/50 py-24 relative overflow-hidden">
-      <div className="mx-auto max-w-7xl px-6 lg:px-8 relative z-10">
-        {/* Heading */}
-        <div className="mx-auto mb-16 max-w-2xl text-center">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-800 mb-6">
-            <span className="text-xs font-semibold uppercase tracking-widest text-slate-900 dark:text-slate-300">
-              Real couples, real results
-            </span>
-          </div>
-          <h2 className="text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-4xl lg:text-5xl">
-            Couples who use it, love it.
+    <section aria-labelledby="testimonials-heading" className="overflow-hidden py-24 lg:py-32">
+      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+        <Reveal className="mx-auto mb-14 max-w-2xl text-center lg:mb-20">
+          <p className="mb-4 text-sm font-bold uppercase tracking-[0.16em] text-rose">Real couples</p>
+          <h2 id="testimonials-heading" className="font-display text-display font-semibold text-balance text-ink">
+            Less friction,
+            <br />
+            <span className="text-soft">more Friday nights.</span>
           </h2>
-        </div>
+        </Reveal>
 
-        {/* Cards */}
-        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <Stagger className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3 lg:gap-8">
           {TESTIMONIALS.map((t) => (
-            <TestimonialCard key={t.names} testimonial={t} />
+            <StaggerItem key={t.names} className={t.tilt}>
+              <figure className="flex h-full flex-col rounded-[1.75rem] border border-line bg-card p-8 shadow-card transition-all duration-500 hover:-translate-y-1.5 hover:rotate-0 hover:shadow-pop">
+                <p aria-hidden className="font-display text-6xl italic leading-none text-ember/30">
+                  &ldquo;
+                </p>
+                <blockquote className="mt-2 flex-1">
+                  <p className="font-display text-xl font-medium leading-relaxed tracking-tight text-ink">
+                    {t.quote}
+                  </p>
+                </blockquote>
+                <figcaption className="mt-8 flex items-center gap-3.5 border-t border-line pt-6">
+                  <span aria-hidden className="flex -space-x-2">
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-ember text-xs font-bold text-white ring-2 ring-card">
+                      {t.names.charAt(0)}
+                    </span>
+                    <span className="flex h-9 w-9 items-center justify-center rounded-full bg-rose text-xs font-bold text-white ring-2 ring-card">
+                      {t.names.split("& ")[1]?.charAt(0)}
+                    </span>
+                  </span>
+                  <span>
+                    <span className="block text-sm font-bold text-ink">{t.names}</span>
+                    <span className="mt-0.5 block text-xs font-semibold text-faint">
+                      Together {t.years} years
+                    </span>
+                  </span>
+                  <span aria-hidden className="ml-auto animate-heartbeat text-lg text-rose">
+                    ♥
+                  </span>
+                </figcaption>
+              </figure>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
       </div>
     </section>
-  );
-}
-
-type Testimonial = (typeof TESTIMONIALS)[number];
-
-function TestimonialCard({ testimonial }: { testimonial: Testimonial }) {
-  return (
-    <figure className="flex flex-col justify-between gap-6 rounded-[24px] border border-slate-200/80 dark:border-slate-800/80 bg-white/60 dark:bg-slate-900/40 backdrop-blur-xl p-8 shadow-[0_2px_10px_-4px_rgba(0,0,0,0.05)] dark:shadow-[0_2px_10px_-4px_rgba(0,0,0,0.5)] transition-all duration-300 hover:shadow-lg hover:-translate-y-1 hover:bg-white dark:hover:bg-slate-900">
-      {/* Stars */}
-      <div aria-label="5 stars" className="flex gap-1">
-        {Array.from({ length: 5 }).map((_, i) => (
-          <span key={i} aria-hidden="true" className="text-amber-400 text-lg drop-shadow-sm">
-            ★
-          </span>
-        ))}
-      </div>
-
-      {/* Quote */}
-      <blockquote className="flex-1">
-        <p className="text-base leading-relaxed text-slate-800 dark:text-slate-200 font-medium">
-          &ldquo;{testimonial.quote}&rdquo;
-        </p>
-      </blockquote>
-
-      {/* Attribution */}
-      <figcaption className="flex items-center gap-4 pt-6">
-        {/* Avatar placeholder */}
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-[#ff6d38] to-[#F05A22] text-sm font-bold text-white shadow-sm ring-2 ring-white dark:ring-slate-800">
-          {testimonial.names.charAt(0)}
-        </div>
-        <div className="flex-1">
-          <p className="text-sm font-bold text-slate-900 dark:text-white">
-            {testimonial.names}
-          </p>
-          <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 font-medium">
-            Together for {testimonial.years}{" "}
-            {(testimonial.years as number) === 1 ? "year" : "years"}
-          </p>
-        </div>
-        <div className="flex h-8 w-8 items-center justify-center rounded-full bg-slate-100 dark:bg-slate-800 text-sm" aria-hidden="true">
-          <span className="drop-shadow-sm">💑</span>
-        </div>
-      </figcaption>
-    </figure>
   );
 }

@@ -15,16 +15,16 @@ const LAST_UPDATED = "March 21, 2026";
 
 export default function PrivacyPage() {
   return (
-    <section className="pt-24 pb-20 px-4">
+    <section className="px-6 pb-20 pt-32 lg:pt-40">
       <div className="max-w-3xl mx-auto">
-        <h1 className="text-4xl font-bold text-slate-900 dark:text-white mb-4">
+        <h1 className="mb-4 font-display text-display font-semibold text-ink">
           Privacy Policy
         </h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400 mb-12">
+        <p className="mb-12 text-sm font-medium text-faint">
           Last updated: {LAST_UPDATED}
         </p>
 
-        <div className="prose prose-slate dark:prose-invert max-w-none space-y-10">
+        <div className="prose max-w-none space-y-10">
           {/* Intro */}
           <p>
             {APP_NAME} ("we", "our", or "us") is committed to protecting your

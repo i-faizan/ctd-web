@@ -95,8 +95,8 @@ export default function TOC({ headings }: TOCProps) {
                 "block rounded-md py-1 text-sm transition-colors duration-150 leading-snug",
                 isH3 ? "pl-4 text-[0.8125rem]" : "pl-2",
                 isActive
-                  ? "font-semibold text-[#F05A22]"
-                  : "text-slate-500 hover:text-slate-900",
+                  ? "font-semibold text-ember"
+                  : "text-soft hover:text-ink",
               ].join(" ")}
               aria-current={isActive ? "location" : undefined}
             >
@@ -105,8 +105,8 @@ export default function TOC({ headings }: TOCProps) {
                 {!isH3 && (
                   <span
                     className={[
-                      "inline-block h-4 w-0.5 rounded-full flex-shrink-0 transition-colors duration-150",
-                      isActive ? "bg-[#F05A22]" : "bg-transparent",
+                      "inline-block h-4 w-0.5 rounded-full shrink-0 transition-colors duration-150",
+                      isActive ? "bg-ember" : "bg-transparent",
                     ].join(" ")}
                     aria-hidden="true"
                   />
@@ -127,7 +127,7 @@ export default function TOC({ headings }: TOCProps) {
         aria-label="Table of contents"
         className="hidden xl:block sticky top-24 max-h-[calc(100vh-7rem)] overflow-y-auto"
       >
-        <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-slate-400">
+        <p className="mb-3 text-xs font-semibold uppercase tracking-widest text-faint">
           On this page
         </p>
         {tocList}
@@ -136,21 +136,21 @@ export default function TOC({ headings }: TOCProps) {
       {/* ── Mobile: collapsible panel ── */}
       <nav
         aria-label="Table of contents"
-        className="xl:hidden mb-8 rounded-xl border border-slate-200 bg-white"
+        className="xl:hidden mb-8 rounded-xl border border-line bg-card"
       >
         <button
           type="button"
           aria-expanded={isOpen}
           onClick={() => setIsOpen((v) => !v)}
-          className="flex w-full items-center justify-between px-4 py-3 text-sm font-semibold text-slate-700"
+          className="flex w-full items-center justify-between px-4 py-3 text-sm font-bold text-ink"
         >
           <span className="flex items-center gap-2">
-            <span className="text-[#F05A22]" aria-hidden="true">☰</span>
+            <span className="text-ember" aria-hidden="true">☰</span>
             On this page
           </span>
           <svg
             className={[
-              "h-4 w-4 text-slate-400 transition-transform duration-200",
+              "h-4 w-4 text-faint transition-transform duration-200",
               isOpen ? "rotate-180" : "",
             ].join(" ")}
             fill="none"
@@ -164,7 +164,7 @@ export default function TOC({ headings }: TOCProps) {
         </button>
 
         {isOpen && (
-          <div className="border-t border-slate-100 px-4 pb-4 pt-3">
+          <div className="border-t border-line px-4 pb-4 pt-3">
             {tocList}
           </div>
         )}

@@ -20,31 +20,31 @@ const CALLOUT_STYLES: Record<
   }
 > = {
   tip: {
-    wrapper: "bg-green-50 border-green-200",
-    border: "border-l-4 border-l-green-500",
-    iconBg: "bg-green-100 text-green-700",
-    titleColor: "text-green-800",
+    wrapper: "bg-leaf/8 border-leaf/25",
+    border: "border-l-4 border-l-leaf",
+    iconBg: "bg-leaf/15 text-leaf",
+    titleColor: "text-leaf",
     icon: "💡",
     defaultTitle: "Tip",
   },
   warning: {
-    wrapper: "bg-amber-50 border-amber-200",
-    border: "border-l-4 border-l-amber-500",
-    iconBg: "bg-amber-100 text-amber-700",
-    titleColor: "text-amber-800",
+    wrapper: "bg-honey/8 border-honey/25",
+    border: "border-l-4 border-l-honey",
+    iconBg: "bg-honey/15 text-honey",
+    titleColor: "text-honey",
     icon: "⚠️",
     defaultTitle: "Heads up",
   },
   info: {
-    wrapper: "bg-blue-50 border-blue-200",
-    border: "border-l-4 border-l-blue-500",
-    iconBg: "bg-blue-100 text-blue-700",
-    titleColor: "text-blue-800",
+    wrapper: "bg-sky/8 border-sky/25",
+    border: "border-l-4 border-l-sky",
+    iconBg: "bg-sky/15 text-sky",
+    titleColor: "text-sky",
     icon: "ℹ️",
     defaultTitle: "Good to know",
   },
   cta: {
-    wrapper: "bg-[#F05A22] border-transparent",
+    wrapper: "bg-ember border-transparent",
     border: "",
     iconBg: "bg-white/20 text-white",
     titleColor: "text-white",
@@ -74,7 +74,7 @@ export default function Callout({ type, children, title }: CalloutProps) {
         <span
           aria-hidden="true"
           className={[
-            "flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-base",
+            "flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-base",
             styles.iconBg,
           ].join(" ")}
         >
@@ -96,7 +96,7 @@ export default function Callout({ type, children, title }: CalloutProps) {
               "text-sm leading-relaxed [&_a]:underline [&_a]:underline-offset-2",
               isCTA
                 ? "text-white/90 [&_a]:text-white"
-                : "text-slate-700 [&_a]:text-[#F05A22]",
+                : "text-soft [&_a]:text-ember",
             ].join(" ")}
           >
             {children}

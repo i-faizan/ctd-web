@@ -6,6 +6,10 @@ import { buildMetadata } from "@/lib/metadata";
 import { breadcrumbSchema, faqSchema, useCasePageSchema } from "@/lib/schema";
 import CtaBanner from "@/components/sections/cta-banner";
 import { StoreBadges } from "@/components/store-badges";
+import { UseCaseGraphic } from "@/components/ui/use-case-graphic";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+import { FaqList } from "@/components/ui/faq-list";
+import { Reveal, Stagger, StaggerItem } from "@/components/motion";
 
 type Params = Promise<{ slug: string }>;
 
@@ -221,9 +225,8 @@ export default async function UseCasePage({ params }: { params: Params }) {
   if (!useCase) notFound();
 
   const content = useCaseContent[slug];
+  const accent = "var(--violet)";
 
-  const color = "#8B5CF6"; // Standard primary color for use cases
-  
   return (
     <>
       <script
@@ -246,203 +249,135 @@ export default async function UseCasePage({ params }: { params: Params }) {
       />
 
       {/* Hero */}
-      <section className="relative overflow-hidden bg-slate-50 dark:bg-[#020617] pt-32 pb-20 px-6 lg:pt-40 lg:pb-32 border-b border-slate-200/50 dark:border-slate-800/80">
-        <div 
-          className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] blur-[120px] rounded-full pointer-events-none mix-blend-multiply dark:mix-blend-screen -z-10 animate-in fade-in duration-1000"
-          style={{ background: `linear-gradient(to bottom, ${color}30, transparent)` }}
-        ></div>
-        <div className="max-w-6xl mx-auto relative z-10">
-          <nav className="flex items-center gap-2 text-sm font-semibold text-slate-500 mb-10 animate-in fade-in slide-in-from-left-4 duration-700">
-            <Link href="/" className="hover:text-slate-900 dark:hover:text-white transition-colors">Home</Link>
-            <span className="text-slate-300 dark:text-slate-700">/</span>
-            <Link href="/use-cases" className="hover:text-slate-900 dark:hover:text-white transition-colors">Use Cases</Link>
-            <span className="text-slate-300 dark:text-slate-700">/</span>
-            <span className="text-slate-900 dark:text-white">{useCase.title}</span>
-          </nav>
+      <section className="relative overflow-hidden border-b border-line pb-16 pt-32 lg:pb-24 lg:pt-40">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-32 left-1/2 h-120 w-200 -translate-x-1/2 rounded-full opacity-[0.12] blur-3xl"
+          style={{ background: `radial-gradient(ellipse, ${accent} 0%, transparent 65%)` }}
+        />
+        <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-8">
+          <Breadcrumbs
+            items={[
+              { label: "Home", href: "/" },
+              { label: "Use Cases", href: "/use-cases" },
+              { label: useCase.title },
+            ]}
+          />
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
-            <div className="flex-1 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-150">
-              <div
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest mb-8 border border-current shadow-sm"
-                style={{ background: `${color}15`, color: color }}
-              >
-                <div className="w-2.5 h-2.5 rounded-full" style={{ background: color }}></div>
-                <span>{useCase.title}</span>
-              </div>
-              <h1 className="text-5xl md:text-6xl lg:text-7xl font-extrabold text-slate-900 dark:text-white leading-[1.05] tracking-tight mb-8">
+          <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-[1.1fr_0.9fr] lg:gap-20">
+            <Reveal>
+              <p className="mb-6 inline-flex items-center gap-2 rounded-full bg-violet/10 px-4 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-violet">
+                <span aria-hidden>{useCase.icon}</span>
+                {useCase.title}
+              </p>
+              <h1 className="font-display text-display font-semibold text-balance text-ink">
                 {useCase.headline}
               </h1>
-              <p className="text-xl text-slate-600 dark:text-slate-400 font-medium leading-relaxed mb-10 max-w-xl">
+              <p className="mt-6 max-w-xl text-lede font-medium text-pretty text-soft">
                 {useCase.description}
               </p>
-              <div className="flex flex-col sm:flex-row gap-4">
+              <div className="mt-9">
                 <StoreBadges size="lg" />
               </div>
-            </div>
+            </Reveal>
 
-            <div className="flex-1 flex items-center justify-center relative group animate-in fade-in zoom-in-95 duration-1000 delay-300">
-              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 blur-3xl rounded-full" style={{ backgroundColor: `${color}30` }}></div>
-              <div
-                className="relative w-full aspect-square max-w-lg rounded-[40px] md:rounded-[64px] flex items-center justify-center border border-slate-200/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 backdrop-blur-3xl shadow-xl overflow-hidden transition-transform duration-700 group-hover:scale-[1.02]"
-              >
-                <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_14px] pointer-events-none opacity-50"></div>
-                
-                <div 
-                  className="absolute inset-0 opacity-10 transition-opacity duration-700 group-hover:opacity-20"
-                  style={{ backgroundImage: `linear-gradient(to bottom right, transparent, ${color})` }}
-                ></div>
-
-                <div className="relative z-10 w-48 h-48 md:w-64 md:h-64 rounded-full bg-white dark:bg-slate-950 flex items-center justify-center shadow-2xl border border-slate-100 dark:border-slate-800 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-700">
-                  <div className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-10 transition-opacity duration-700 delay-100" style={{ backgroundColor: color }}></div>
-                  <span className="text-8xl md:text-9xl drop-shadow-md" role="img" aria-label={useCase.title}>
-                    {useCase.icon}
-                  </span>
+            <Reveal delay={0.12} className="flex justify-center">
+              <div className="flex h-72 w-full max-w-md items-center justify-center rounded-[36px] border border-line bg-card shadow-card">
+                <div aria-hidden>
+                  <UseCaseGraphic slug={useCase.slug} />
                 </div>
               </div>
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>
 
       {content && (
         <>
-          {/* The Challenge */}
-          <section className="py-24 px-6 relative">
-            <div className="max-w-4xl mx-auto">
-              <div className="flex flex-col md:flex-row gap-8 md:gap-16 items-start">
-                <div className="md:w-1/3">
-                  <h2 className="text-3xl font-extrabold text-slate-900 dark:text-white sticky top-12">
-                    The challenge
-                  </h2>
-                </div>
-                <div className="md:w-2/3">
-                  <div className="relative rounded-[40px] border border-slate-200/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 backdrop-blur-3xl shadow-sm p-8 md:p-12 overflow-hidden">
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-rose-500/10 blur-[50px] rounded-full pointer-events-none"></div>
-                    <p className="relative z-10 text-xl text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
-                      {content.challenge}
-                    </p>
-                  </div>
-                </div>
-              </div>
+          {/* The challenge */}
+          <section aria-labelledby="challenge-heading" className="py-20 lg:py-28">
+            <div className="mx-auto max-w-4xl px-6 lg:px-8">
+              <Reveal>
+                <h2 id="challenge-heading" className="mb-7 font-display text-title font-semibold text-ink">
+                  The challenge
+                </h2>
+                <p className="border-l-2 border-rose pl-6 font-display text-xl italic leading-relaxed text-soft md:text-2xl">
+                  {content.challenge}
+                </p>
+              </Reveal>
             </div>
           </section>
 
-          {/* Solutions / How it helps */}
-          <section className="py-24 px-6 bg-slate-100/50 dark:bg-[#0B0F19] border-y border-slate-200 dark:border-slate-800/80 overflow-hidden">
-            <div className="max-w-6xl mx-auto">
-              <div className="text-center mb-16">
-                <h2 className="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+          {/* How it helps */}
+          <section aria-labelledby="solutions-heading" className="border-t border-line bg-card py-20 lg:py-28">
+            <div className="mx-auto max-w-6xl px-6 lg:px-8">
+              <Reveal className="mb-14 text-center">
+                <h2 id="solutions-heading" className="font-display text-title font-semibold text-ink">
                   How Couple Todo helps
                 </h2>
-              </div>
-              
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+              </Reveal>
+              <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:gap-8">
                 {content.solutions.map(({ featureSlug, how }) => {
                   const feature = FEATURES.find((f) => f.slug === featureSlug);
                   if (!feature) return null;
                   return (
-                    <div
-                      key={featureSlug}
-                      className="group relative flex flex-col p-10 rounded-[40px] border border-slate-200/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 backdrop-blur-2xl shadow-sm transition-all duration-500 hover:shadow-2xl dark:hover:shadow-[0_20px_40px_-10px_rgba(0,0,0,0.5)] hover:-translate-y-2 hover:bg-white dark:hover:bg-slate-900 overflow-hidden"
-                    >
-                      <div className="absolute inset-0 bg-gradient-to-br from-[#8B5CF6]/0 to-[#8B5CF6]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                      <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_14px] pointer-events-none opacity-50 group-hover:opacity-100 transition-opacity duration-500"></div>
-                      
-                      <div 
-                        className="relative z-10 w-16 h-16 rounded-2xl flex items-center justify-center text-3xl mb-8 border border-slate-100 dark:border-slate-800 shadow-sm bg-white dark:bg-slate-950 group-hover:scale-110 group-hover:rotate-[8deg] transition-transform duration-500"
-                        style={{ color: feature.color }}
-                      >
-                        <div className="absolute inset-0 opacity-10 rounded-2xl" style={{ backgroundColor: feature.color }}></div>
-                        {feature.icon}
-                      </div>
-
-                      <h3 
-                        className="relative z-10 text-2xl font-extrabold text-slate-900 dark:text-white mb-4 transition-colors duration-300 group-hover:text-[var(--feature-color)]"
-                        style={{ "--feature-color": feature.color } as React.CSSProperties}
-                      >
-                        {feature.title}
-                      </h3>
-                      
-                      <p className="relative z-10 text-lg text-slate-600 dark:text-slate-400 font-medium leading-relaxed mb-8 flex-1">
-                        {how}
-                      </p>
-                      
-                      <Link
-                        href={`/features/${featureSlug}`}
-                        className="relative z-10 inline-flex w-fit items-center gap-2 text-sm font-bold uppercase tracking-widest transition-all group-hover:gap-3"
-                        style={{ color: feature.color }}
-                      >
-                        Explore feature 
-                        <span aria-hidden="true">&rarr;</span>
-                      </Link>
-                    </div>
+                    <StaggerItem key={featureSlug} className="h-full">
+                      <article className="group relative flex h-full flex-col rounded-[1.75rem] border border-line bg-paper p-8 shadow-card transition-all duration-500 hover:-translate-y-1.5 hover:shadow-pop lg:p-10">
+                        <span
+                          aria-hidden
+                          className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl text-2xl"
+                          style={{ backgroundColor: `${feature.color}1a` }}
+                        >
+                          {feature.icon}
+                        </span>
+                        <h3 className="mb-3 font-display text-2xl font-semibold tracking-tight text-ink transition-colors group-hover:text-ember">
+                          <Link href={`/features/${featureSlug}`} className="after:absolute after:inset-0">
+                            {feature.title}
+                          </Link>
+                        </h3>
+                        <p className="flex-1 font-medium leading-relaxed text-soft">{how}</p>
+                        <p className="mt-6 inline-flex items-center gap-2 text-sm font-bold" style={{ color: feature.color }}>
+                          See the feature
+                          <span aria-hidden className="transition-transform duration-300 group-hover:translate-x-1">→</span>
+                        </p>
+                      </article>
+                    </StaggerItem>
                   );
                 })}
-              </div>
+              </Stagger>
             </div>
           </section>
 
           {/* Day in the life */}
-          <section className="py-24 px-6 relative">
-            <div className="max-w-4xl mx-auto relative group">
-              <div className="absolute inset-0 bg-gradient-to-br from-[#10B981]/0 to-[#10B981]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-700 blur-2xl rounded-[40px] -z-10"></div>
-              
-              <div className="relative rounded-[40px] border border-slate-200/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 backdrop-blur-3xl shadow-xl p-10 md:p-16 overflow-hidden transition-all duration-700 hover:shadow-2xl">
-                {/* Dot pattern background */}
-                <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_14px] pointer-events-none opacity-50"></div>
-                
-                <h2 className="relative z-10 text-3xl font-extrabold text-slate-900 dark:text-white mb-8 group-hover:text-[#10B981] transition-colors">
-                  {content.scenario.title}
-                </h2>
-                
-                <div className="relative z-10 space-y-6">
-                  {content.scenario.body.map((para, i) => (
-                    <div key={i} className="flex gap-4 items-start">
-                      <div className="w-1.5 h-1.5 rounded-full bg-[#10B981] mt-3 shrink-0"></div>
-                      <p className="text-lg text-slate-600 dark:text-slate-400 leading-relaxed font-medium">
-                        {para}
-                      </p>
-                    </div>
-                  ))}
+          <section aria-labelledby="scenario-heading" className="py-20 lg:py-28">
+            <div className="mx-auto max-w-4xl px-6 lg:px-8">
+              <Reveal>
+                <div className="rounded-[1.75rem] border border-line bg-card p-8 shadow-card md:p-14">
+                  <p className="mb-3 text-sm font-bold uppercase tracking-[0.16em] text-leaf">A day in the life</p>
+                  <h2 id="scenario-heading" className="mb-10 font-display text-title font-semibold text-ink">
+                    {content.scenario.title}
+                  </h2>
+                  <ol className="relative flex flex-col gap-8 border-l-2 border-line pl-8">
+                    {content.scenario.body.map((para, i) => (
+                      <li key={i} className="relative">
+                        <span
+                          aria-hidden
+                          className="absolute -left-[41px] top-1.5 h-4 w-4 rounded-full border-4 border-card bg-leaf"
+                        />
+                        <p className="text-lg font-medium leading-relaxed text-soft">{para}</p>
+                      </li>
+                    ))}
+                  </ol>
                 </div>
-              </div>
+              </Reveal>
             </div>
           </section>
 
-          {/* FAQ */}
-          {content.faq.length > 0 && (
-            <section className="py-24 px-6 bg-slate-100/50 dark:bg-[#0B0F19] border-t border-slate-200 dark:border-slate-800/80">
-              <div className="max-w-4xl mx-auto">
-                <div className="text-center mb-16">
-                  <h2 className="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-                    Frequently asked questions
-                  </h2>
-                </div>
-                <div className="grid gap-6">
-                  {content.faq.map((item, i) => (
-                    <div
-                      key={i}
-                      className="group bg-white/80 dark:bg-slate-900/80 rounded-[32px] p-8 md:p-10 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-lg transition-all duration-500 hover:-translate-y-1 backdrop-blur-xl"
-                    >
-                      <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-4 group-hover:text-[#8B5CF6] transition-colors">
-                        {item.question}
-                      </h3>
-                      <p className="text-lg text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
-                        {item.answer}
-                      </p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </section>
-          )}
+          {content.faq.length > 0 && <FaqList items={content.faq} />}
         </>
       )}
 
-      <CtaBanner 
-        headline="Ready to end the chaos?" 
-        subtext="Free forever. No ads. 30-second setup." 
-      />
+      <CtaBanner headline="Ready to end the chaos?" subtext="Free forever. No ads. 30-second setup." />
     </>
   );
 }

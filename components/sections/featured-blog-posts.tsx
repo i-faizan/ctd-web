@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Reveal, Stagger, StaggerItem } from "@/components/motion";
 
 interface PostSummary {
   slug: string;
@@ -16,54 +17,54 @@ export default function FeaturedBlogPosts({ posts }: FeaturedBlogPostsProps) {
   if (posts.length === 0) return null;
 
   return (
-    <section className="py-24 px-6 bg-slate-100/50 dark:bg-[#0B0F19] border-t border-slate-200 dark:border-slate-800/80">
-      <div className="max-w-6xl mx-auto">
-        <div className="flex items-center justify-between mb-12">
+    <section aria-labelledby="blog-heading" className="py-24 lg:py-32">
+      <div className="mx-auto max-w-7xl px-6 lg:px-8">
+        <Reveal className="mb-12 flex flex-wrap items-end justify-between gap-6">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-[#10B981] mb-3">
-              From the blog
-            </p>
-            <h2 className="text-3xl md:text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-              Practical advice for couples
+            <p className="mb-4 text-sm font-bold uppercase tracking-[0.16em] text-leaf">From the blog</p>
+            <h2 id="blog-heading" className="font-display text-display font-semibold text-ink">
+              Practical advice
+              <br />
+              <span className="text-soft">for two.</span>
             </h2>
           </div>
           <Link
             href="/blog"
-            className="hidden sm:inline-flex items-center gap-2 text-sm font-bold text-[#F05A22] hover:gap-3 transition-all"
+            className="hidden items-center gap-2 font-bold text-ember transition-all hover:gap-3 sm:inline-flex"
           >
-            View all articles <span aria-hidden="true">&rarr;</span>
+            View all articles <span aria-hidden>→</span>
           </Link>
-        </div>
+        </Reveal>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-8">
           {posts.map((post) => (
-            <Link
-              key={post.slug}
-              href={`/blog/${post.slug}`}
-              className="group flex flex-col rounded-[32px] border border-slate-200/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 backdrop-blur-2xl p-8 shadow-sm transition-all duration-500 hover:shadow-xl hover:-translate-y-1 hover:bg-white dark:hover:bg-slate-900 overflow-hidden"
-            >
-              <span className="inline-block self-start px-3 py-1 rounded-full text-xs font-bold bg-[#10B981]/10 text-[#10B981] mb-4">
-                {post.category}
-              </span>
-              <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-3 group-hover:text-[#F05A22] transition-colors line-clamp-2">
-                {post.title}
-              </h3>
-              <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed mb-6 line-clamp-3 flex-1">
-                {post.description}
-              </p>
-              <span className="text-xs font-semibold text-slate-400 dark:text-slate-500">
-                {post.readingTime}
-              </span>
-            </Link>
+            <StaggerItem key={post.slug} className="h-full">
+              <article className="group relative flex h-full flex-col rounded-[1.75rem] border border-line bg-card p-8 shadow-card transition-all duration-500 hover:-translate-y-1.5 hover:shadow-pop">
+                <p className="mb-4 self-start rounded-full bg-leaf/10 px-3 py-1 text-xs font-bold text-leaf">
+                  {post.category}
+                </p>
+                <h3 className="mb-3 font-display text-xl font-semibold tracking-tight text-ink transition-colors group-hover:text-ember">
+                  <Link href={`/blog/${post.slug}`} className="after:absolute after:inset-0">
+                    {post.title}
+                  </Link>
+                </h3>
+                <p className="mb-6 flex-1 text-sm font-medium leading-relaxed text-soft">
+                  {post.description}
+                </p>
+                <p className="flex items-center justify-between text-xs font-bold text-faint">
+                  {post.readingTime}
+                  <span aria-hidden className="text-ember transition-transform duration-300 group-hover:translate-x-1">
+                    →
+                  </span>
+                </p>
+              </article>
+            </StaggerItem>
           ))}
-        </div>
+        </Stagger>
 
         <div className="mt-10 text-center sm:hidden">
-          <Link
-            href="/blog"
-            className="inline-flex items-center gap-2 text-sm font-bold text-[#F05A22]"
-          >
-            View all articles <span aria-hidden="true">&rarr;</span>
+          <Link href="/blog" className="inline-flex items-center gap-2 font-bold text-ember">
+            View all articles <span aria-hidden>→</span>
           </Link>
         </div>
       </div>

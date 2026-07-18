@@ -3,44 +3,45 @@ import { FEATURES } from "@/lib/constants";
 
 export default function NotFound() {
   return (
-    <section className="min-h-screen flex items-center justify-center px-4 py-24">
-      <div className="max-w-xl mx-auto text-center">
-        <div className="text-7xl mb-6">💔</div>
-        <h1 className="text-4xl font-bold text-[#0F172A] dark:text-white mb-4">
-          Page not found
-        </h1>
-        <p className="text-xl text-[#64748B] dark:text-[#A1A1AA] mb-10">
-          This page doesn't exist — but your shared to-do list can.
+    <section className="flex min-h-screen items-center justify-center px-6 py-24">
+      <div className="mx-auto max-w-xl text-center">
+        <p aria-hidden className="mb-6 font-display text-8xl italic text-ember/25">
+          404
         </p>
-        <div className="flex flex-col sm:flex-row gap-4 justify-center mb-16">
+        <h1 className="mb-4 font-display text-title font-semibold text-ink">
+          This page wandered off.
+        </h1>
+        <p className="mb-10 text-lede font-medium text-soft">
+          It happens to the best of us — but your shared to-do list never loses track.
+        </p>
+        <div className="mb-16 flex flex-col justify-center gap-4 sm:flex-row">
           <Link
             href="/"
-            className="px-6 py-3 bg-[#F05A22] text-white rounded-xl font-semibold hover:bg-[#D94F1E] transition-colors"
+            className="inline-flex h-12 items-center justify-center rounded-full bg-ember px-7 font-bold text-white shadow-[0_8px_24px_-8px_var(--ember)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-ember-deep"
           >
             Back to home
           </Link>
           <Link
             href="/blog"
-            className="px-6 py-3 border border-[#F05A22] text-[#F05A22] rounded-xl font-semibold hover:bg-[#F05A22]/10 transition-colors"
+            className="inline-flex h-12 items-center justify-center rounded-full border border-line-strong bg-card px-7 font-bold text-ink shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:shadow-pop"
           >
             Browse the blog
           </Link>
         </div>
-        <div>
-          <p className="text-sm text-[#64748B] dark:text-[#A1A1AA] mb-4">Or explore features:</p>
-          <div className="flex flex-wrap justify-center gap-2">
-            {FEATURES.map((f) => (
+        <p className="mb-4 text-sm font-semibold text-faint">Or explore features:</p>
+        <ul className="flex flex-wrap justify-center gap-2">
+          {FEATURES.map((f) => (
+            <li key={f.slug}>
               <Link
-                key={f.slug}
                 href={`/features/${f.slug}`}
-                className="flex items-center gap-1.5 px-3 py-1.5 bg-white dark:bg-[#121214] border border-[#E2E8F0] dark:border-[#222226] rounded-lg text-sm text-[#0F172A] dark:text-white hover:border-[#F05A22]/40 transition-colors"
+                className="flex items-center gap-1.5 rounded-full border border-line bg-card px-3.5 py-1.5 text-sm font-semibold text-ink transition-colors hover:border-ember/40 hover:text-ember"
               >
-                <span>{f.icon}</span>
-                <span>{f.title}</span>
+                <span aria-hidden>{f.icon}</span>
+                {f.title}
               </Link>
-            ))}
-          </div>
-        </div>
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );

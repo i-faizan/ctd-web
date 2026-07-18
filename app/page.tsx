@@ -6,11 +6,11 @@ import {
   websiteSchema,
   howToSchema,
 } from "@/lib/schema";
-import { getFeaturedPost, getAllPosts } from "@/lib/blog";
+import { getAllPosts } from "@/lib/blog";
 import Hero from "@/components/sections/hero";
 import SocialProofBar from "@/components/sections/social-proof-bar";
 import ProblemSolution from "@/components/sections/problem-solution";
-import FeaturesGrid from "@/components/sections/features-grid";
+import FeatureShowcase from "@/components/sections/feature-showcase";
 import HowItWorks from "@/components/sections/how-it-works";
 import Testimonials from "@/components/sections/testimonials";
 import ComparisonTable from "@/components/sections/comparison-table";
@@ -43,7 +43,7 @@ export default function HomePage() {
       <Hero />
       <SocialProofBar />
       <ProblemSolution />
-      <FeaturesGrid />
+      <FeatureShowcase />
       <HowItWorks />
       <Testimonials />
       <ComparisonTable />

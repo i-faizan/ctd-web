@@ -26,7 +26,7 @@ function AnchorIcon() {
   return (
     <span
       aria-hidden="true"
-      className="ml-2 inline-block opacity-0 transition-opacity duration-150 group-hover:opacity-100 text-slate-400 hover:text-[#F05A22]"
+      className="ml-2 inline-block opacity-0 transition-opacity duration-150 group-hover:opacity-100 text-faint hover:text-ember"
     >
       #
     </span>
@@ -43,7 +43,7 @@ function H2({ children }: { children?: ReactNode }) {
   return (
     <h2
       id={id}
-      className="group scroll-mt-24 text-2xl font-bold text-slate-900 sm:text-3xl mt-10 mb-4"
+      className="group mb-4 mt-10 scroll-mt-24 font-display text-2xl font-semibold tracking-tight text-ink sm:text-3xl"
     >
       <a href={`#${id}`} className="no-underline">
         {children}
@@ -59,7 +59,7 @@ function H3({ children }: { children?: ReactNode }) {
   return (
     <h3
       id={id}
-      className="group scroll-mt-24 text-xl font-semibold text-slate-900 mt-8 mb-3"
+      className="group mb-3 mt-8 scroll-mt-24 text-xl font-bold text-ink"
     >
       <a href={`#${id}`} className="no-underline">
         {children}
@@ -140,7 +140,7 @@ function InternalCTA({ feature }: InternalCTAProps) {
         </div>
         <Link
           href={`/features/${found.slug}`}
-          className="inline-flex flex-shrink-0 items-center justify-center rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#F05A22] shadow transition-all hover:bg-orange-50 hover:shadow-md active:scale-[0.98]"
+          className="inline-flex shrink-0 items-center justify-center rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-[#F05A22] shadow transition-all hover:bg-orange-50 hover:shadow-md active:scale-[0.98]"
         >
           Learn more →
         </Link>
@@ -171,10 +171,10 @@ function ComparisonTable({
   highlightCol = 1,
 }: ComparisonTableProps) {
   return (
-    <div className="not-prose my-8 overflow-x-auto rounded-xl border border-slate-200 shadow-sm">
+    <div className="not-prose my-8 overflow-x-auto rounded-xl border border-line shadow-card">
       <table className="min-w-full text-sm">
         <thead>
-          <tr className="border-b border-slate-200 bg-slate-50">
+          <tr className="border-b border-line bg-raise">
             {headers.map((h, i) => (
               <th
                 key={i}
@@ -183,7 +183,7 @@ function ComparisonTable({
                   "px-4 py-3 text-left text-xs font-semibold uppercase tracking-wider",
                   i === highlightCol
                     ? "bg-orange-50 text-[#F05A22]"
-                    : "text-slate-500",
+                    : "text-soft",
                 ].join(" ")}
               >
                 {h}
@@ -191,18 +191,18 @@ function ComparisonTable({
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100 bg-white">
+        <tbody className="divide-y divide-line bg-card">
           {rows.map((row, rowIdx) => (
             <tr
               key={rowIdx}
-              className="transition-colors even:bg-slate-50/50 hover:bg-orange-50/30"
+              className="transition-colors even:bg-raise/40 hover:bg-ember/5"
             >
               {row.map((cell, colIdx) => (
                 <td
                   key={colIdx}
                   className={[
                     "px-4 py-3 align-middle",
-                    colIdx === 0 ? "font-medium text-slate-800" : "text-slate-600",
+                    colIdx === 0 ? "font-medium text-ink" : "text-soft",
                     colIdx === highlightCol ? "font-semibold text-[#F05A22]" : "",
                   ].join(" ")}
                 >

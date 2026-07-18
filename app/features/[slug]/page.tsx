@@ -6,6 +6,11 @@ import { buildMetadata } from "@/lib/metadata";
 import { breadcrumbSchema, softwareApplicationSchema, faqSchema, featurePageSchema } from "@/lib/schema";
 import CtaBanner from "@/components/sections/cta-banner";
 import { StoreBadges } from "@/components/store-badges";
+import { PhoneFrame } from "@/components/phone/frame";
+import { FeatureDemo } from "@/components/phone/screens";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
+import { FaqList } from "@/components/ui/faq-list";
+import { Reveal, Stagger, StaggerItem } from "@/components/motion";
 
 type Params = Promise<{ slug: string }>;
 
@@ -295,176 +300,127 @@ export default async function FeaturePage({ params }: { params: Params }) {
         }}
       />
 
-      {/* Hero */}
-      <section className="relative overflow-hidden bg-slate-50 dark:bg-[#020617] pt-32 pb-20 px-6 lg:pt-40 lg:pb-32 border-b border-slate-200/50 dark:border-slate-800/80">
-        <div 
-          className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[600px] blur-[120px] rounded-full pointer-events-none mix-blend-multiply dark:mix-blend-screen -z-10 animate-in fade-in duration-1000"
-          style={{ background: `linear-gradient(to bottom, ${feature.color}30, transparent)` }}
-        ></div>
-        <div className="max-w-6xl mx-auto relative z-10">
-          <nav className="flex items-center gap-2 text-sm font-semibold text-slate-500 mb-10 animate-in fade-in slide-in-from-left-4 duration-700">
-            <Link href="/" className="hover:text-slate-900 dark:hover:text-white transition-colors">Home</Link>
-            <span className="text-slate-300 dark:text-slate-700">/</span>
-            <Link href="/features" className="hover:text-slate-900 dark:hover:text-white transition-colors">Features</Link>
-            <span className="text-slate-300 dark:text-slate-700">/</span>
-            <span className="text-slate-900 dark:text-white">{feature.title}</span>
-          </nav>
+      {/* Hero with live demo */}
+      <section className="relative overflow-hidden border-b border-line pb-16 pt-32 lg:pb-24 lg:pt-40">
+        <div
+          aria-hidden
+          className="pointer-events-none absolute -top-32 left-1/2 h-120 w-200 -translate-x-1/2 rounded-full opacity-[0.14] blur-3xl"
+          style={{ background: `radial-gradient(ellipse, ${feature.color} 0%, transparent 65%)` }}
+        />
+        <div className="relative z-10 mx-auto max-w-7xl px-6 lg:px-8">
+          <Breadcrumbs
+            items={[
+              { label: "Home", href: "/" },
+              { label: "Features", href: "/features" },
+              { label: feature.title },
+            ]}
+          />
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 lg:gap-24 items-center">
-            <div className="flex-1 animate-in fade-in slide-in-from-bottom-8 duration-1000 delay-150">
-              <div
-                className="inline-flex items-center gap-2 px-4 py-2 rounded-full text-xs font-bold uppercase tracking-widest mb-8 border border-current shadow-sm"
-                style={{ background: `${feature.color}15`, color: feature.color }}
+          <div className="grid grid-cols-1 items-center gap-14 lg:grid-cols-2 lg:gap-20">
+            <Reveal>
+              <p
+                className="mb-6 inline-flex items-center gap-2 rounded-full px-4 py-1.5 text-xs font-bold uppercase tracking-[0.14em]"
+                style={{ backgroundColor: `${feature.color}1a`, color: feature.color }}
               >
-                <span>{feature.icon}</span>
-                <span>{feature.title}</span>
-              </div>
-              <h1 className="text-5xl md:text-6xl lg:text-7xl font-extrabold text-slate-900 dark:text-white leading-[1.05] tracking-tight mb-8">
+                <span aria-hidden>{feature.icon}</span>
+                {feature.title}
+              </p>
+              <h1 className="font-display text-display font-semibold text-balance text-ink">
                 {feature.headline}
               </h1>
-              <p className="text-xl text-slate-600 dark:text-slate-400 font-medium leading-relaxed mb-10 max-w-xl">
+              <p className="mt-6 max-w-xl text-lede font-medium text-pretty text-soft">
                 {feature.description}
               </p>
-              <div className="flex flex-col sm:flex-row gap-4">
+              <div className="mt-9">
                 <StoreBadges size="lg" />
               </div>
-            </div>
-            
-            <div className="flex-1 flex items-center justify-center relative group animate-in fade-in zoom-in-95 duration-1000 delay-300">
-              <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-700 blur-3xl rounded-full" style={{ backgroundColor: `${feature.color}30` }}></div>
-              <div
-                className="relative w-full aspect-square max-w-lg rounded-[40px] md:rounded-[64px] flex items-center justify-center border border-slate-200/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 backdrop-blur-3xl shadow-xl overflow-hidden transition-transform duration-700 group-hover:scale-[1.02]"
-              >
-                <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_14px] pointer-events-none opacity-50"></div>
-                
-                <div 
-                  className="absolute inset-0 opacity-10 transition-opacity duration-700 group-hover:opacity-20"
-                  style={{ backgroundImage: `linear-gradient(to bottom right, transparent, ${feature.color})` }}
-                ></div>
+            </Reveal>
 
-                <div className="relative z-10 w-48 h-48 md:w-64 md:h-64 rounded-full bg-white dark:bg-slate-950 flex items-center justify-center shadow-2xl border border-slate-100 dark:border-slate-800 group-hover:scale-110 group-hover:rotate-6 transition-transform duration-700">
-                  <div className="absolute inset-0 rounded-full opacity-0 group-hover:opacity-10 transition-opacity duration-700 delay-100" style={{ backgroundColor: feature.color }}></div>
-                  <span className="text-8xl md:text-9xl drop-shadow-md" role="img" aria-label={feature.title}>
-                    {feature.icon}
-                  </span>
-                </div>
+            <Reveal delay={0.12} className="flex justify-center">
+              <div className="relative">
+                <p className="absolute -top-9 left-1/2 z-10 w-max -translate-x-1/2 rounded-full border border-line bg-card px-4 py-1.5 text-xs font-bold text-soft shadow-card">
+                  ● Live demo — this is how it works
+                </p>
+                <div
+                  aria-hidden
+                  className="absolute inset-0 -z-10 scale-110 rounded-full opacity-20 blur-3xl"
+                  style={{ backgroundColor: feature.color }}
+                />
+                <PhoneFrame label={`Animated demo of the ${feature.title} feature`}>
+                  <FeatureDemo slug={feature.slug} />
+                </PhoneFrame>
               </div>
-            </div>
+            </Reveal>
           </div>
         </div>
       </section>
 
+
       {/* Deep dive sections */}
       {content && (
-        <section className="py-24 px-6 relative">
-          <div className="max-w-6xl mx-auto space-y-12 md:space-y-16">
+        <section aria-label={`How ${feature.title} works in detail`} className="py-20 lg:py-28">
+          <div className="mx-auto flex max-w-5xl flex-col gap-6 px-6 lg:px-8">
             {content.sections.map((section, i) => (
-              <div 
-                key={i} 
-                className="group relative flex flex-col md:flex-row items-center gap-10 md:gap-16 p-8 md:p-12 rounded-[40px] border border-slate-200/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 backdrop-blur-2xl shadow-sm transition-all duration-500 hover:shadow-xl dark:hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.5)] hover:-translate-y-1 hover:bg-white dark:hover:bg-slate-900 overflow-hidden"
-              >
-                <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_14px] pointer-events-none opacity-30 group-hover:opacity-100 transition-opacity duration-700"></div>
-                <div 
-                  className="absolute inset-0 opacity-0 group-hover:opacity-5 transition-opacity duration-700 ease-out z-0 pointer-events-none"
-                  style={{ backgroundImage: `linear-gradient(to right, transparent, ${feature.color})` }}
-                ></div>
-
-                <div 
-                  className="hidden md:flex flex-shrink-0 w-20 h-20 rounded-3xl items-center justify-center text-3xl font-bold shadow-sm border border-slate-100 dark:border-slate-800 group-hover:scale-110 group-hover:-rotate-6 transition-transform duration-500 relative z-10 bg-white dark:bg-slate-950"
-                  style={{ color: feature.color }}
-                >
-                  {i + 1}
-                </div>
-
-                <div className="relative z-10">
-                  <h2 
-                    className="text-3xl font-extrabold text-slate-900 dark:text-white mb-6 transition-colors duration-300 group-hover:text-[var(--feature-color)] flex items-center" 
-                    style={{ "--feature-color": feature.color } as React.CSSProperties}
+              <Reveal key={section.heading} delay={Math.min(i * 0.05, 0.2)}>
+                <article className="group relative overflow-hidden rounded-[1.75rem] border border-line bg-card p-8 shadow-card transition-all duration-500 hover:-translate-y-1 hover:shadow-pop md:p-12">
+                  <p
+                    aria-hidden
+                    className="pointer-events-none absolute -right-2 -top-8 font-display text-[7rem] font-semibold italic leading-none opacity-[0.07]"
+                    style={{ color: feature.color }}
                   >
-                    <span className="md:hidden text-2xl mr-3" style={{ color: feature.color }}>{i + 1}.</span>
-                    <span>{section.heading}</span>
+                    {String(i + 1).padStart(2, "0")}
+                  </p>
+                  <h2 className="max-w-xl font-display text-2xl font-semibold tracking-tight text-ink md:text-3xl">
+                    {section.heading}
                   </h2>
-                  <p className="text-lg text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
+                  <p className="mt-4 max-w-2xl text-lg font-medium leading-relaxed text-soft">
                     {section.body}
                   </p>
-                </div>
-              </div>
+                </article>
+              </Reveal>
             ))}
           </div>
         </section>
       )}
 
-      {/* FAQ */}
-      {content?.faq && content.faq.length > 0 && (
-        <section className="py-24 px-6 bg-slate-100/50 dark:bg-[#0B0F19] border-t border-slate-200 dark:border-slate-800/80">
-          <div className="max-w-4xl mx-auto">
-            <div className="text-center mb-16">
-              <h2 className="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-                Frequently asked questions
-              </h2>
-            </div>
-            <div className="grid gap-6">
-              {content.faq.map((item, i) => (
-                <div
-                  key={i}
-                  className="group bg-white/80 dark:bg-slate-900/80 rounded-[32px] p-8 md:p-10 border border-slate-200/80 dark:border-slate-800 shadow-sm hover:shadow-lg transition-all duration-500 hover:-translate-y-1 backdrop-blur-xl"
-                >
-                  <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-4 group-hover:text-[#F05A22] transition-colors">
-                    {item.question}
-                  </h3>
-                  <p className="text-lg text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
-                    {item.answer}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-      )}
+      {content?.faq && content.faq.length > 0 && <FaqList items={content.faq} />}
 
       {/* Related features */}
       {related.length > 0 && (
-        <section className="py-24 px-6">
-          <div className="max-w-6xl mx-auto">
-            <div className="flex items-center gap-4 mb-12">
-              <h2 className="text-3xl font-extrabold text-slate-900 dark:text-white">
-                Explore related features
+        <section aria-labelledby="related-heading" className="py-20 lg:py-28">
+          <div className="mx-auto max-w-7xl px-6 lg:px-8">
+            <Reveal className="mb-12 flex items-center gap-5">
+              <h2 id="related-heading" className="shrink-0 font-display text-title font-semibold text-ink">
+                Goes well with
               </h2>
-              <div className="h-px flex-1 bg-gradient-to-r from-slate-200 dark:from-slate-800 to-transparent"></div>
-            </div>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+              <span aria-hidden className="h-px flex-1 bg-line" />
+            </Reveal>
+            <Stagger className="grid grid-cols-1 gap-6 md:grid-cols-3 lg:gap-8">
               {related.map((f) => (
-                <Link
-                  key={f.slug}
-                  href={`/features/${f.slug}`}
-                  className="group relative flex flex-col p-8 rounded-[32px] border border-slate-200/80 dark:border-slate-800 bg-white/60 dark:bg-slate-900/40 backdrop-blur-2xl shadow-sm transition-all duration-500 hover:shadow-xl dark:hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.5)] hover:-translate-y-2 hover:bg-white dark:hover:bg-slate-900 overflow-hidden"
-                >
-                  <div className="absolute inset-0 bg-gradient-to-br from-[#F05A22]/0 to-[#F05A22]/5 opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                  
-                  <div
-                    className="relative z-10 w-16 h-16 rounded-2xl flex items-center justify-center text-3xl mb-6 border border-current shadow-sm group-hover:scale-110 group-hover:rotate-[8deg] transition-transform duration-500 bg-white dark:bg-slate-950"
-                    style={{ color: f.color }}
-                  >
-                    <div className="absolute inset-0 opacity-10 rounded-2xl" style={{ backgroundColor: f.color }}></div>
-                    {f.icon}
-                  </div>
-                  <h3 className="relative z-10 text-xl font-extrabold text-slate-900 dark:text-white mb-3 group-hover:text-[#F05A22] transition-colors">
-                    {f.title}
-                  </h3>
-                  <p className="relative z-10 text-slate-600 dark:text-slate-400 font-medium leading-relaxed">
-                    {f.description}
-                  </p>
-                </Link>
+                <StaggerItem key={f.slug} className="h-full">
+                  <article className="group relative flex h-full flex-col rounded-[1.75rem] border border-line bg-card p-8 shadow-card transition-all duration-500 hover:-translate-y-1.5 hover:shadow-pop">
+                    <span
+                      aria-hidden
+                      className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl text-2xl"
+                      style={{ backgroundColor: `${f.color}1a` }}
+                    >
+                      {f.icon}
+                    </span>
+                    <h3 className="mb-3 font-display text-xl font-semibold tracking-tight text-ink transition-colors group-hover:text-ember">
+                      <Link href={`/features/${f.slug}`} className="after:absolute after:inset-0">
+                        {f.title}
+                      </Link>
+                    </h3>
+                    <p className="text-sm font-medium leading-relaxed text-soft">{f.description}</p>
+                  </article>
+                </StaggerItem>
               ))}
-            </div>
+            </Stagger>
           </div>
         </section>
       )}
 
-      <CtaBanner 
-        headline="Ready to elevate your everyday?" 
-        subtext="Free forever. No ads. 30-second setup." 
-      />
+      <CtaBanner headline={`Try ${feature.title} tonight.`} subtext="Free forever. No ads. 30-second setup." />
     </>
   );
 }

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import Link from "next/link";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { getPostBySlug, getAllPostSlugs, getRelatedPosts } from "@/lib/blog";
 import { buildArticleMetadata } from "@/lib/metadata";
@@ -10,6 +9,7 @@ import AuthorBio from "@/components/blog/author-bio";
 import TOC from "@/components/blog/toc";
 import PostCard from "@/components/blog/post-card";
 import CtaBanner from "@/components/sections/cta-banner";
+import { Breadcrumbs } from "@/components/ui/breadcrumbs";
 
 type Params = Promise<{ slug: string }>;
 
@@ -64,40 +64,33 @@ export default async function BlogPostPage({ params }: { params: Params }) {
         }}
       />
 
-      <div className="pt-20 pb-4 px-4 bg-white dark:bg-[#0A0A0A] border-b border-[#E2E8F0] dark:border-[#222226]">
-        <div className="max-w-5xl mx-auto">
-          <nav className="flex items-center gap-2 text-sm text-[#64748B] mb-8">
-            <Link href="/" className="hover:text-[#F05A22]">Home</Link>
-            <span>/</span>
-            <Link href="/blog" className="hover:text-[#F05A22]">Blog</Link>
-            <span>/</span>
-            <span className="text-[#0F172A] dark:text-white line-clamp-1">{post.title}</span>
-          </nav>
+      {/* Article header */}
+      <header className="border-b border-line bg-card px-6 pb-10 pt-32 lg:pt-40">
+        <div className="mx-auto max-w-5xl">
+          <Breadcrumbs
+            items={[
+              { label: "Home", href: "/" },
+              { label: "Blog", href: "/blog" },
+              { label: post.title },
+            ]}
+          />
 
-          <div className="mb-4">
-            <span className="inline-block px-3 py-1 rounded-full text-sm font-medium bg-[#F05A22]/10 text-[#F05A22]">
-              {post.category}
-            </span>
-          </div>
+          <p className="mb-5 inline-block rounded-full bg-ember/10 px-3.5 py-1 text-sm font-bold text-ember">
+            {post.category}
+          </p>
 
-          <h1 className="text-3xl md:text-5xl font-bold text-[#0F172A] dark:text-white leading-tight mb-6 max-w-4xl">
+          <h1 className="mb-6 max-w-4xl font-display text-display font-semibold text-balance text-ink">
             {post.title}
           </h1>
-          <p className="text-xl text-[#64748B] dark:text-[#A1A1AA] mb-8 max-w-3xl">
-            {post.description}
-          </p>
-          <AuthorBio
-            name={post.author}
-            date={post.publishedAt}
-            readingTime={post.readingTime}
-          />
+          <p className="mb-8 max-w-3xl text-lede font-medium text-pretty text-soft">{post.description}</p>
+          <AuthorBio name={post.author} date={post.publishedAt} readingTime={post.readingTime} />
         </div>
-      </div>
+      </header>
 
-      <div className="max-w-5xl mx-auto px-4 py-12">
-        <div className="flex gap-16 relative">
+      <div className="mx-auto max-w-5xl px-6 py-12 lg:py-16">
+        <div className="relative flex gap-16">
           {/* Main content */}
-          <article className="flex-1 min-w-0">
+          <article className="min-w-0 flex-1">
             <div className="prose max-w-none">
               <MDXRemote source={post.content} components={mdxComponents} />
             </div>
@@ -105,22 +98,23 @@ export default async function BlogPostPage({ params }: { params: Params }) {
 
           {/* TOC sidebar */}
           {headings.length > 0 && (
-            <aside className="hidden xl:block w-64 flex-shrink-0">
+            <aside className="hidden w-64 shrink-0 xl:block">
               <TOC headings={headings} />
             </aside>
           )}
         </div>
 
         {/* Author bio footer */}
-        <div className="mt-16 pt-8 border-t border-[#E2E8F0] dark:border-[#222226]">
-          <div className="flex items-start gap-4 bg-[#F8FAFC] dark:bg-[#121214] rounded-2xl p-6">
-            <div className="w-12 h-12 rounded-full bg-[#F05A22] flex items-center justify-center text-white font-bold text-lg flex-shrink-0">
+        <div className="mt-16 border-t border-line pt-10">
+          <div className="flex items-start gap-4 rounded-3xl border border-line bg-card p-6 shadow-card">
+            <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-ember font-display text-lg font-semibold italic text-white">
               {post.author.charAt(0).toUpperCase()}
-            </div>
+            </span>
             <div>
-              <p className="font-semibold text-[#0F172A] dark:text-white">{post.author}</p>
-              <p className="text-sm text-[#64748B] dark:text-[#A1A1AA]">
-                Writing about couple organization, shared households, and the tools that make relationships smoother.
+              <p className="font-bold text-ink">{post.author}</p>
+              <p className="mt-1 text-sm font-medium text-soft">
+                Writing about couple organization, shared households, and the tools
+                that make relationships smoother.
               </p>
             </div>
           </div>
@@ -128,16 +122,16 @@ export default async function BlogPostPage({ params }: { params: Params }) {
 
         {/* Related posts */}
         {relatedPosts.length > 0 && (
-          <div className="mt-16">
-            <h2 className="text-2xl font-bold text-[#0F172A] dark:text-white mb-8">
+          <section aria-labelledby="related-articles-heading" className="mt-16">
+            <h2 id="related-articles-heading" className="mb-8 font-display text-2xl font-semibold tracking-tight text-ink">
               Related articles
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
               {relatedPosts.map((p) => (
                 <PostCard key={p.slug} {...p} />
               ))}
             </div>
-          </div>
+          </section>
         )}
       </div>
 

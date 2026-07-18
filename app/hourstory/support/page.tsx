@@ -179,7 +179,7 @@ export default function HourStorySupportPage() {
                   >
                     <summary className="flex items-center justify-between gap-4 px-5 py-4 cursor-pointer list-none select-none font-semibold text-slate-900 dark:text-white hover:bg-slate-50 dark:hover:bg-slate-900 transition-colors">
                       {faq.q}
-                      <span className="flex-shrink-0 text-slate-400 group-open:rotate-45 transition-transform duration-200">
+                      <span className="shrink-0 text-slate-400 group-open:rotate-45 transition-transform duration-200">
                         <svg
                           width="14"
                           height="14"

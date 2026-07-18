@@ -176,49 +176,47 @@ export default function SupportPage() {
       />
 
       {/* Hero */}
-      <section className="relative pt-32 pb-20 px-6 overflow-hidden bg-slate-50 dark:bg-[#020617]">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[700px] h-[500px] bg-gradient-to-b from-[#F05A22]/15 via-[#ec4899]/8 to-transparent blur-[100px] rounded-full pointer-events-none -z-10" />
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:14px_14px] pointer-events-none -z-10" />
+      <section className="relative overflow-hidden px-6 pb-20 pt-32 lg:pt-44">
+        <div aria-hidden className="pointer-events-none absolute -top-32 left-1/2 h-120 w-200 -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse,var(--ember)_0%,transparent_65%)] opacity-[0.12] blur-3xl" />
+        
 
         <div className="max-w-3xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm mb-8">
+          <div className="mb-8 inline-flex items-center gap-2 rounded-full border border-line bg-card px-4 py-2 shadow-card">
             <span className="text-base">💬</span>
-            <span className="text-xs font-bold uppercase tracking-widest text-slate-900 dark:text-slate-300">
+            <span className="text-xs font-bold uppercase tracking-[0.14em] text-soft">
               Support
             </span>
           </div>
 
-          <h1 className="text-5xl md:text-6xl font-extrabold tracking-tighter text-slate-900 dark:text-white mb-6 leading-tight">
+          <h1 className="mb-6 font-display text-hero font-semibold text-balance text-ink">
             How can we{" "}
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#F05A22] to-[#ec4899]">
-              help?
-            </span>
+            <em className="underline-swash italic text-ember">help?</em>
           </h1>
-          <p className="text-xl text-slate-600 dark:text-slate-400 font-medium max-w-xl mx-auto mb-10 leading-relaxed">
+          <p className="mx-auto mb-10 max-w-xl text-lede font-medium text-soft">
             Find answers to common questions, or reach out directly and we'll
             get back to you quickly.
           </p>
 
           {/* Contact card */}
-          <div className="inline-flex flex-col sm:flex-row items-center gap-4 bg-white/70 dark:bg-slate-900/50 backdrop-blur-xl border border-slate-200 dark:border-slate-800 rounded-2xl px-8 py-5 shadow-sm">
+          <div className="inline-flex flex-col items-center gap-4 rounded-2xl border border-line bg-card px-8 py-5 shadow-card sm:flex-row">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-[#F05A22] to-[#ec4899] flex items-center justify-center text-white font-bold text-sm flex-shrink-0">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-ember to-rose text-sm font-bold text-white">
                 @
               </div>
               <div className="text-left">
-                <p className="text-xs text-slate-500 dark:text-slate-400 font-medium uppercase tracking-wider">
+                <p className="text-xs font-bold uppercase tracking-wider text-faint">
                   Email support
                 </p>
                 <a
                   href={`mailto:${CONTACT_EMAIL}`}
-                  className="text-base font-bold text-slate-900 dark:text-white hover:text-[#F05A22] transition-colors"
+                  className="text-base font-bold text-ink transition-colors hover:text-ember"
                 >
                   {CONTACT_EMAIL}
                 </a>
               </div>
             </div>
-            <div className="hidden sm:block w-px h-8 bg-slate-200 dark:bg-slate-700" />
-            <p className="text-sm text-slate-500 dark:text-slate-400">
+            <div aria-hidden className="hidden h-8 w-px bg-line sm:block" />
+            <p className="text-sm font-medium text-faint">
               We typically reply within 24 hours
             </p>
           </div>
@@ -226,7 +224,7 @@ export default function SupportPage() {
       </section>
 
       {/* Quick links */}
-      <section className="py-12 px-6 bg-white dark:bg-[#050810] border-t border-slate-200/50 dark:border-slate-800/80">
+      <section className="border-t border-line bg-card px-6 py-12">
         <div className="max-w-5xl mx-auto">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
@@ -238,10 +236,10 @@ export default function SupportPage() {
               <Link
                 key={link.href}
                 href={link.href}
-                className="flex flex-col items-center gap-2 p-4 rounded-2xl bg-slate-50 dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 hover:border-[#F05A22]/40 hover:bg-orange-50/30 dark:hover:bg-slate-800/50 transition-all duration-200 text-center group"
+                className="group flex flex-col items-center gap-2 rounded-2xl border border-line bg-paper p-4 text-center shadow-card transition-all duration-300 hover:-translate-y-0.5 hover:border-ember/40 hover:shadow-pop"
               >
                 <span className="text-2xl">{link.icon}</span>
-                <span className="text-sm font-semibold text-slate-700 dark:text-slate-300 group-hover:text-[#F05A22] transition-colors">
+                <span className="text-sm font-bold text-ink transition-colors group-hover:text-ember">
                   {link.label}
                 </span>
               </Link>
@@ -251,13 +249,13 @@ export default function SupportPage() {
       </section>
 
       {/* FAQ sections */}
-      <section className="py-24 px-6 bg-slate-50/50 dark:bg-[#080B13] border-t border-slate-200/50 dark:border-slate-800/80">
+      <section className="border-t border-line px-6 py-24">
         <div className="max-w-3xl mx-auto">
           <div className="text-center mb-16">
-            <h2 className="text-4xl font-extrabold tracking-tight text-slate-900 dark:text-white mb-4">
+            <h2 className="mb-4 font-display text-display font-semibold text-ink">
               Frequently asked questions
             </h2>
-            <p className="text-lg text-slate-600 dark:text-slate-400 font-medium">
+            <p className="text-lg font-medium text-soft">
               Everything you need to know about Couple Todo.
             </p>
           </div>
@@ -268,13 +266,13 @@ export default function SupportPage() {
                 {/* Category header */}
                 <div className="flex items-center gap-3 mb-6">
                   <div
-                    className="w-10 h-10 rounded-xl flex items-center justify-center text-xl flex-shrink-0"
+                    className="w-10 h-10 rounded-xl flex items-center justify-center text-xl shrink-0"
                     style={{ backgroundColor: `${cat.color}18` }}
                   >
                     {cat.icon}
                   </div>
                   <h3
-                    className="text-xl font-bold"
+                    className="font-display text-xl font-semibold tracking-tight"
                     style={{ color: cat.color }}
                   >
                     {cat.category}
@@ -286,14 +284,14 @@ export default function SupportPage() {
                   {cat.faqs.map((faq) => (
                     <details
                       key={faq.q}
-                      className="group bg-white dark:bg-slate-900/50 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden"
+                      className="group overflow-hidden rounded-2xl border border-line bg-card shadow-card open:shadow-pop"
                     >
-                      <summary className="flex items-center justify-between gap-4 px-6 py-5 cursor-pointer list-none select-none hover:bg-slate-50 dark:hover:bg-slate-800/30 transition-colors">
-                        <span className="text-base font-semibold text-slate-900 dark:text-white leading-snug">
+                      <summary className="flex cursor-pointer select-none list-none items-center justify-between gap-4 px-6 py-5 transition-colors hover:bg-raise/50 [&::-webkit-details-marker]:hidden">
+                        <span className="text-base font-bold leading-snug text-ink">
                           {faq.q}
                         </span>
                         <span
-                          className="flex-shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-slate-400 group-open:rotate-45 transition-transform duration-200"
+                          className="shrink-0 w-6 h-6 rounded-full flex items-center justify-center text-faint group-open:rotate-45 transition-transform duration-200"
                           style={{ backgroundColor: `${cat.color}18` }}
                         >
                           <svg
@@ -312,7 +310,7 @@ export default function SupportPage() {
                         </span>
                       </summary>
                       <div className="px-6 pb-5 pt-1">
-                        <p className="text-slate-600 dark:text-slate-400 leading-relaxed text-sm">
+                        <p className="text-sm font-medium leading-relaxed text-soft">
                           {faq.a}
                         </p>
                       </div>
@@ -326,16 +324,16 @@ export default function SupportPage() {
       </section>
 
       {/* Still need help CTA */}
-      <section className="py-24 px-6 bg-white dark:bg-[#050810] border-t border-slate-200/50 dark:border-slate-800/80">
+      <section className="border-t border-line bg-card px-6 py-24">
         <div className="max-w-2xl mx-auto text-center">
-          <div className="relative rounded-[40px] border border-slate-200/80 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 backdrop-blur-3xl shadow-xl p-12 overflow-hidden">
-            <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[400px] h-[300px] bg-gradient-to-b from-[#F05A22]/10 to-transparent blur-[80px] rounded-full pointer-events-none" />
+          <div className="relative overflow-hidden rounded-[2.5rem] border border-line bg-paper p-12 shadow-pop">
+            <div aria-hidden className="pointer-events-none absolute -top-20 left-1/2 h-72 w-100 -translate-x-1/2 rounded-full bg-[radial-gradient(ellipse,var(--ember)_0%,transparent_65%)] opacity-[0.14] blur-3xl" />
             <div className="relative z-10">
               <div className="text-4xl mb-4">🤝</div>
-              <h2 className="text-3xl font-extrabold text-slate-900 dark:text-white mb-4">
+              <h2 className="mb-4 font-display text-title font-semibold text-ink">
                 Still need help?
               </h2>
-              <p className="text-slate-600 dark:text-slate-400 text-lg mb-8 leading-relaxed">
+              <p className="mb-8 text-lg font-medium leading-relaxed text-soft">
                 Can't find what you're looking for? Send us an email and we'll
                 get back to you within 24 hours.
               </p>
@@ -358,7 +356,7 @@ export default function SupportPage() {
                 </svg>
                 Email us
               </a>
-              <p className="mt-4 text-sm text-slate-400 dark:text-slate-500">
+              <p className="mt-4 text-sm font-medium text-faint">
                 {CONTACT_EMAIL}
               </p>
             </div>
