@@ -71,3 +71,7 @@ Test /analytics login, invalid credentials, anonymous API 401, navigation betwee
 ## Multilingual reporting
 
 The Acquisition section includes landing language (sessions), page views by language and store clicks by language. Journey details show the landing language. Localized URL prefixes are recorded as part of the existing public path, and language-switch clicks are tracked with the same action pipeline. Language changes that cross root layouts reload the document and start a new anonymous session. No browser fingerprint or persistent identifier is added.
+
+### Troubleshooting Forbidden (HTTP 403) at sign-in
+
+The login and collector validate the browser's origin against the public request host and protocol, including Vercel's forwarded protocol. An internal Next.js URL may use localhost or HTTP even when the visitor uses the site's HTTPS domain. Behind a custom reverse proxy, preserve the public Host header and set the correct X-Forwarded-Proto. Genuine cross-origin requests remain forbidden; HTTPS requests receive a Secure admin cookie. A 503 storage error is separate: connect persistent Redis on Vercel.

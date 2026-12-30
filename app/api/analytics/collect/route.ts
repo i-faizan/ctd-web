@@ -3,7 +3,7 @@ import { appendEvents } from "@/lib/analytics/storage";
 import { cappedJson, sameOrigin, json } from "@/lib/analytics/http";
 export const runtime="nodejs";
 export async function POST(request:Request){
-  if(!sameOrigin(request))return json({error:"Forbidden"},403);
+  if(!sameOrigin(request))return json({error:"Forbidden: request origin does not match this website."},403);
   if(request.headers.get("sec-gpc")==="1"||request.headers.get("dnt")==="1")return json({ok:true});
   let input:unknown;
   try{input=await cappedJson(request);}catch(e){return json({error:"Invalid payload"},e instanceof RangeError?413:400);}

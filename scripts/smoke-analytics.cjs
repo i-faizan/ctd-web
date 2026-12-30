@@ -12,6 +12,7 @@ const root=resolve(__dirname,"..");
 const temp=mkdtempSync(join(tmpdir(),"memvey-analytics-"));
 const origin="http://localhost:3000";
 const original=process.cwd();
+const proxyHeaders={Origin:"https://memvey.example",Host:"memvey.example","X-Forwarded-Host":"memvey.example","X-Forwarded-Proto":"https","Sec-Fetch-Site":"same-origin"};
 async function run(){
   // Never touch real analytics or a configured remote store.
   for(const key of ["VERCEL","UPSTASH_REDIS_REST_URL","UPSTASH_REDIS_REST_TOKEN","KV_REST_API_URL","KV_REST_API_TOKEN"])delete process.env[key];
@@ -29,11 +30,11 @@ async function run(){
   assert.equal((await collect.POST(client([view],{Origin:"https://wrong.example"}))).status,403);
   assert.equal((await collect.POST(client([{...view,path:"/analytics"}]))).status,400);
   assert.equal((await collect.POST(client([{...view,path:"/ar/analytics"}]))).status,400);
-  assert.equal((await collect.POST(client([view,scroll,store]))).status,200);
+  assert.equal((await collect.POST(client([view,scroll,store],proxyHeaders))).status,200);
   assert.equal((await collect.POST(client([view,scroll,store]))).status,200);
   assert.equal((await admin.POST(adminPost({action:"login",email:"support@memvey.com",password:"wrong"}))).status,401);
-  const login=await admin.POST(adminPost({action:"login",email:"support@memvey.com",password:"123456"}));
-  assert.equal(login.status,200);const setCookie=login.headers.get("set-cookie");assert.match(setCookie,/HttpOnly/i);assert.match(setCookie,/SameSite=strict/i);
+  const login=await admin.POST(adminPost({action:"login",email:"support@memvey.com",password:"123456"},"",proxyHeaders));
+  assert.equal(login.status,200);const setCookie=login.headers.get("set-cookie");assert.match(setCookie,/HttpOnly/i);assert.match(setCookie,/SameSite=strict/i);assert.match(setCookie,/; Secure/i);
   const cookie=setCookie.split(";")[0];
   let report=await (await admin.GET(adminGet(cookie))).json();
   assert.equal(report.storage,"local");assert.equal(report.report.metrics.sessions,1);assert.equal(report.report.languages[0].name,"French");assert.equal(report.report.metrics.events,3);assert.equal(report.report.metrics.stores,1);assert.equal(report.report.metrics.deepScroll,100);assert.equal(report.report.metrics.avgActive,2000);
@@ -47,6 +48,6 @@ async function run(){
   assert.equal(report.report.metrics.events,0);
   assert.equal((await admin.POST(adminPost({action:"logout"},cookie))).status,200);
   assert.equal((await admin.GET(adminGet(cookie))).status,401);
-  console.log("PASS: compiled ingestion, origin checks, deduplication, login, admin authorization, session report, deletion, late-event suppression, logout.");
+  console.log("PASS: compiled ingestion, direct and proxied same-origin checks, deduplication, login, admin authorization, session report, deletion, late-event suppression, logout.");
 }
 run().catch(error=>{console.error(error);process.exitCode=1;}).finally(()=>{process.chdir(original);rmSync(temp,{force:true,recursive:true});});

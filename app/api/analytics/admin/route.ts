@@ -3,12 +3,12 @@ import { COOKIE, ADMIN_EMAIL, SESSION_SECONDS, passwordMatches, createSession, i
 import { loginAttempt, readEvents, clearEvents, storageMode, deleteValue } from "@/lib/analytics/storage";
 import { buildReport } from "@/lib/analytics/report";
 import { DAY, RETENTION_DAYS } from "@/lib/analytics/model";
-import { cappedJson, sameOrigin, json, noCache } from "@/lib/analytics/http";
+import { cappedJson, sameOrigin, isSecureRequest, json, noCache } from "@/lib/analytics/http";
 export const runtime="nodejs";
 export const dynamic="force-dynamic";
 function cookieResponse(data:unknown,secret:string,seconds:number,request:NextRequest){
   const res=NextResponse.json(data,{headers:noCache});
-  res.cookies.set(COOKIE,secret,{httpOnly:true,secure:!!process.env.VERCEL||new URL(request.url).protocol==="https:",sameSite:"strict",path:"/",maxAge:seconds});
+  res.cookies.set(COOKIE,secret,{httpOnly:true,secure:isSecureRequest(request),sameSite:"strict",path:"/",maxAge:seconds});
   return res;
 }
 export async function GET(request:NextRequest){
@@ -23,7 +23,7 @@ export async function GET(request:NextRequest){
   }catch{return json({error:"Analytics storage unavailable. Connect Redis if deploying to Vercel."},503);}
 }
 export async function POST(request:NextRequest){
-  if(!sameOrigin(request))return json({error:"Forbidden"},403);
+  if(!sameOrigin(request))return json({error:"Forbidden: request origin does not match this website."},403);
   let input:Record<string,unknown>;
   try{const data=await cappedJson(request,2048);if(!data||typeof data!=="object"||Array.isArray(data))return json({error:"Invalid request"},400);input=data as Record<string,unknown>;}catch{return json({error:"Invalid request"},400);}
   const session=request.cookies.get(COOKIE)?.value;
