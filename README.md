@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Memvey — unified website
 
-## Getting Started
+Marketing and SEO website for the merged Memvey couples journal and shared to-do list, rebuilt from the previous Couple Todo website using the actual Memvey Flutter app design tokens, fonts, icon, store listing, and owned store screenshot assets.
 
-First, run the development server:
+## Run locally
 
-```bash
+Use Node 24 (or a Next.js 16-compatible Node version; the native test script uses Node's TypeScript stripping).
+
+```sh
+npm ci
+cp .env.example .env.local
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Visit http://localhost:3000. Existing local node_modules are present in the prepared working copy. The package lock tracks the existing Next 16/React 19 stack.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Deployment settings
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- Set `NEXT_PUBLIC_SITE_URL` to the **confirmed** final canonical domain before building. The existing Memvey web config used `https://hourstory.app`; this is the fallback, not a claim about domain ownership or a newly registered URL.
+- Set `NEXT_PUBLIC_GA_ID` to your actual GA4 Measurement ID (not a secret). Analytics is disabled until configured and requires optional user consent.
+- The exact Apple and Google store URLs requested are built-in defaults. Optional env overrides are shown in .env.example. URLSearchParams sets the UTM parameters without losing existing query values.
+- Set the final domain's redirects for old Couple Todo and Hourstory domains at your hosting provider. Existing site path redirects are in next.config.ts.
+- The public app-ads.txt from the original site was preserved, not assigned to a new advertising account. Confirm whether it remains needed for the merged app before removing it.
 
-## Learn More
+```sh
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npm run audit:seo
+npm start
+```
 
-To learn more about Next.js, take a look at the following resources:
+The default build script uses Webpack because in this workspace Turbopack's CSS worker was prohibited from binding a local port. Production rendering still uses Next.js App Router and SSG. Build/write permissions on the original Git repository were unavailable at the time this rewrite was created, so this complete working copy is separate.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Website structure
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+- 12 core pages (home, feature/use-case hubs, how it works, download, pricing, guides, about, support, privacy, terms, delete account).
+- 11 feature landing pages and 9 use-case landing pages.
+- 39 individual MDX guides with topical interlinking, unique OG images and a search/category filter.
+- Sitemap, robots, RSS, JSON-LD, canonical metadata and legacy redirects.
+- Responsive light/dark design, self-hosted Plus Jakarta Sans and Pacifico, app screenshots, interactive local demonstration (not the actual app/backend).
+- Store tracking URLs and consent-gated GA4 instrumentation.
 
-## Deploy on Vercel
+## Content and maintenance
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+See `SEO_PLAN.md` for every published article, mapped query, pillar, intent, page linkage and rollout/measurement plan. Source guides live at `content/blog/*.mdx`; use the existing frontmatter pattern. To add a new guide, author its content, run `npm run og`, and rebuild. This regenerates individual share images from the app's supplied imagery. The OG generation uses the installed Next image rendering dependency and pre-optimized WebP previews; the site's own fonts come directly from the app.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Product features and use cases live in `lib/product.ts`. Store links, site name, nav, and canonical origin are in `lib/site.ts`. Website analytics lives in `components/analytics.tsx`. Mobile prices and entitlement rules come from the app's December 2026 store listing and code; check the actual in-app store offering before publishing future updates.
+
+## Launch checklist
+
+- Confirm domain; supply GA4 ID; test consent, event collection in DebugView and SPA navigation on a real browser.
+- Check native App Store and Play Store destinations on both devices.
+- Review legal copy: it was adapted from the app's existing legal screens, with the actual optional foreground location behavior and consent-based website analytics added. The mobile app policy source still said no location data; update it to match actual shipping behavior if the location feature ships. Have the owner review final legal text and applicable requirements before public deployment.
+- Verify layout/keyboard interaction on mobile and desktop, and performance via real-user metrics/Lighthouse. Static build and link/metadata checks are not a substitute for visual browser and analytics tests.
+- No live publish, domain or external account modification was performed.
+
+## Migration to the existing ctd-web repository
+
+The accompanying binary-capable Git patch was created from the original clean HEAD against this rebuilt code. It includes source, docs, fonts and social images, but does not include `node_modules`, `.next` or private environment files.
+
+From the original repository, confirm a clean working tree, create a new branch, and **check** the patch first:
+
+```sh
+cd /Users/faizan/Desktop/App/ctd-web
+git switch -c memvey-website-redesign
+git apply --check /Users/faizan/Documents/Codex/2026-12-30/new-chat/outputs/memvey-website.patch
+git apply /Users/faizan/Documents/Codex/2026-12-30/new-chat/outputs/memvey-website.patch
+npm ci
+cp .env.example .env.local  # only do this if .env.local does not already exist
+npm run build
+```
+
+If your original project has changed, the patch check may fail; stop and resolve differences instead of overwriting unrelated work. Review modifications and commit only once you are satisfied.

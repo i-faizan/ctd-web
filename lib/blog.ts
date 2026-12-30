@@ -1,115 +1,18 @@
-import fs from "fs";
-import path from "path";
+import fs from "node:fs";
+import path from "node:path";
 import matter from "gray-matter";
 
-const BLOG_DIR = path.join(process.cwd(), "content/blog");
-
-export interface BlogPost {
-  slug: string;
-  title: string;
-  description: string;
-  publishedAt: string;
-  modifiedAt?: string;
-  category: string;
-  readingTime: string;
-  author: string;
-  ogImage?: string;
-  featured?: boolean;
-  relatedSlugs?: string[];
-  content: string;
+const DIR=path.join(process.cwd(),"content/blog");
+export type Post = {slug:string; title:string; description:string; category:string; date:string; feature:string; image:string; content:string; readingTime:string; keywords:string[]};
+export type PostMeta=Omit<Post,"content">;
+export function getPost(slug:string):Post|undefined {
+ if(!/^[a-z0-9-]+$/.test(slug))return;
+ const file=path.join(DIR,slug+".mdx");if(!fs.existsSync(file))return;
+ const {data,content}=matter(fs.readFileSync(file,"utf8"));
+ return {slug,title:String(data.title),description:String(data.description),date:String(data.date),category:String(data.category),feature:String(data.feature),image:String(data.image||"journal"),keywords:Array.isArray(data.keywords)?data.keywords.map(String):[],content,readingTime:`${Math.max(1,Math.ceil(content.trim().split(/\s+/).length/220))} min read`};
 }
-
-export interface BlogPostMeta extends Omit<BlogPost, "content"> {}
-
-function estimateReadingTime(content: string): string {
-  const words = content.split(/\s+/).length;
-  const minutes = Math.max(1, Math.round(words / 200));
-  return `${minutes} min read`;
-}
-
-export function getAllPostSlugs(): string[] {
-  if (!fs.existsSync(BLOG_DIR)) return [];
-  return fs
-    .readdirSync(BLOG_DIR)
-    .filter((f) => f.endsWith(".mdx"))
-    .map((f) => f.replace(/\.mdx$/, ""));
-}
-
-export function getPostBySlug(slug: string): BlogPost | null {
-  const filePath = path.join(BLOG_DIR, `${slug}.mdx`);
-  if (!fs.existsSync(filePath)) return null;
-
-  const raw = fs.readFileSync(filePath, "utf8");
-  const { data, content } = matter(raw);
-
-  return {
-    slug,
-    title: data.title ?? "",
-    description: data.description ?? "",
-    publishedAt: data.publishedAt ?? new Date().toISOString().split("T")[0],
-    modifiedAt: data.modifiedAt,
-    category: data.category ?? "General",
-    readingTime: estimateReadingTime(content),
-    author: data.author ?? "Couple Todo Team",
-    ogImage: data.ogImage,
-    featured: data.featured ?? false,
-    relatedSlugs: data.relatedSlugs ?? [],
-    content,
-  };
-}
-
-export function getAllPosts(): BlogPostMeta[] {
-  const slugs = getAllPostSlugs();
-  return slugs
-    .map((slug) => {
-      const post = getPostBySlug(slug);
-      if (!post) return null;
-      const { content: _content, ...meta } = post;
-      return meta;
-    })
-    .filter((p): p is BlogPostMeta => p !== null)
-    .sort(
-      (a, b) =>
-        new Date(b.publishedAt).getTime() - new Date(a.publishedAt).getTime()
-    );
-}
-
-export function getPostsByCategory(category: string): BlogPostMeta[] {
-  return getAllPosts().filter(
-    (p) => p.category.toLowerCase() === category.toLowerCase()
-  );
-}
-
-export function getFeaturedPost(): BlogPostMeta | null {
-  return getAllPosts().find((p) => p.featured) ?? getAllPosts()[0] ?? null;
-}
-
-export function getRelatedPosts(
-  currentSlug: string,
-  relatedSlugs: string[]
-): BlogPostMeta[] {
-  if (relatedSlugs.length > 0) {
-    return relatedSlugs
-      .map((slug) => {
-        const post = getPostBySlug(slug);
-        if (!post) return null;
-        const { content: _content, ...meta } = post;
-        return meta;
-      })
-      .filter((p): p is BlogPostMeta => p !== null);
-  }
-  // Fallback: return 3 recent posts excluding current
-  return getAllPosts()
-    .filter((p) => p.slug !== currentSlug)
-    .slice(0, 3);
-}
-
-export const BLOG_CATEGORIES = [
-  "All",
-  "Relationships",
-  "Organization",
-  "Apps & Tools",
-  "Lifestyle",
-] as const;
-
-export type BlogCategory = (typeof BLOG_CATEGORIES)[number];
+export function allPosts():PostMeta[]{return fs.readdirSync(DIR).filter(x=>x.endsWith(".mdx")).map(x=>getPost(x.slice(0,-4))!).filter(Boolean).map(p=>{const meta={...p};delete (meta as Partial<Post>).content;return meta;}).sort((a,b)=>a.category.localeCompare(b.category)||a.title.localeCompare(b.title));}
+export function postsForFeature(feature:string,limit=3){const posts=allPosts();return [...posts.filter(p=>p.feature===feature),...posts.filter(p=>p.feature!==feature)].slice(0,limit);}
+export function relatedPosts(post:Post,limit=3){const all=allPosts().filter(p=>p.slug!==post.slug);return [...all.filter(p=>p.feature===post.feature),...all.filter(p=>p.feature!==post.feature&&p.category===post.category),...all.filter(p=>p.feature!==post.feature&&p.category!==post.category)].slice(0,limit);}
+export const slugify=(title:string)=>title.toLowerCase().replace(/[^a-z0-9\s-]/g,"").trim().replace(/\s+/g,"-");
+export function headings(content:string){return Array.from(content.matchAll(/^## (.+)$/gm),m=>({title:m[1],id:slugify(m[1])}));}

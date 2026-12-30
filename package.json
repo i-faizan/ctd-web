@@ -1,12 +1,16 @@
 {
-  "name": "ctd-web",
+  "name": "memvey-web",
   "version": "0.1.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build --webpack",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "node --experimental-strip-types --test scripts/*.test.ts",
+    "typecheck": "tsc --noEmit --incremental false",
+    "og": "node scripts/generate-og.mjs",
+    "audit:seo": "python3 scripts/audit-seo.py"
   },
   "dependencies": {
     "framer-motion": "^12.38.0",

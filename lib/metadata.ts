@@ -1,105 +1,38 @@
 import type { Metadata } from "next";
-import { SITE_NAME, SITE_URL, SITE_DESCRIPTION } from "./constants";
+import { SITE_NAME, SITE_URL, siteDescription, STORE_URLS } from "./site";
 
-interface PageMetaInput {
-  title: string;
-  description: string;
-  path: string;
-  ogImage?: string;
-  noIndex?: boolean;
-}
-
-export function buildMetadata({
-  title,
-  description,
-  path,
-  ogImage = "/images/og/default.png",
-  noIndex = false,
-}: PageMetaInput): Metadata {
-  const url = `${SITE_URL}${path}`;
-  const fullTitle = title.includes(SITE_NAME)
-    ? title
-    : `${title} — ${SITE_NAME}`;
-
+export function meta(title: string, description: string, path: string, article?: {date: string; image?: string}): Metadata {
+  const branded = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
+  const canonical = new URL(path, SITE_URL).toString();
   return {
-    title: fullTitle,
-    description,
-    metadataBase: new URL(SITE_URL),
-    alternates: {
-      canonical: url,
-    },
+    title: {absolute: branded}, description, alternates: {canonical},
     openGraph: {
-      title: fullTitle,
-      description,
-      url,
-      siteName: SITE_NAME,
-      images: [{ url: ogImage, width: 1200, height: 630 }],
-      type: "website",
-      locale: "en_US",
+      title: branded, description, url: canonical, siteName: SITE_NAME, locale:"en_US",
+      type: article ? "article" : "website",
+      images: [{url:article?.image || "/images/og.webp", width:1200, height:630, alt:"Memvey – couples journal and shared to-do list"}],
+      ...(article ? {publishedTime:article.date, authors:["Memvey"]} : {})
     },
-    twitter: {
-      card: "summary_large_image",
-      title: fullTitle,
-      description,
-      images: [ogImage],
-    },
-    robots: noIndex
-      ? { index: false, follow: false }
-      : { index: true, follow: true },
+    twitter:{card:"summary_large_image",title:branded,description,images:[article?.image || "/images/og.webp"]},
   };
 }
-
-export function buildArticleMetadata({
-  title,
-  description,
-  path,
-  ogImage = "/images/og/default.png",
-  publishedAt,
-  modifiedAt,
-  authorName = "Couple Todo Team",
-}: PageMetaInput & {
-  publishedAt: string;
-  modifiedAt?: string;
-  authorName?: string;
-}): Metadata {
-  const base = buildMetadata({ title, description, path, ogImage });
-  return {
-    ...base,
-    openGraph: {
-      ...base.openGraph,
-      type: "article",
-      publishedTime: publishedAt,
-      modifiedTime: modifiedAt,
-      authors: [authorName],
-    },
-  };
-}
-
 export const defaultMetadata: Metadata = {
-  title: {
-    default: `${SITE_NAME} — ${SITE_DESCRIPTION.split(".")[0]}`,
-    template: `%s — ${SITE_NAME}`,
-  },
-  description: SITE_DESCRIPTION,
   metadataBase: new URL(SITE_URL),
-  openGraph: {
-    siteName: SITE_NAME,
-    type: "website",
-    locale: "en_US",
-    images: [{ url: "/images/og/default.png", width: 1200, height: 630 }],
-  },
-  twitter: {
-    card: "summary_large_image",
-  },
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      "max-video-preview": -1,
-      "max-image-preview": "large",
-      "max-snippet": -1,
-    },
-  },
+  title: {default:"Memvey — Couples Journal & Shared To-Do List",template:"%s | Memvey"},
+  description:siteDescription,
+  applicationName:SITE_NAME,
+  robots:{index:true,follow:true},
+  alternates:{types:{"application/rss+xml":"/blog/rss.xml"}},
+  openGraph:{type:"website",siteName:SITE_NAME,description:siteDescription,images:[{url:"/images/og.webp",width:1200,height:630}]},
 };
+export function crumbs(items: {name:string;path:string}[]) {
+  return {"@context":"https://schema.org","@type":"BreadcrumbList",itemListElement:items.map((x,i)=>({"@type":"ListItem",position:i+1,name:x.name,item:new URL(x.path,SITE_URL).toString()}))};
+}
+export function webpage(name:string, description:string, path:string) {
+  return {"@context":"https://schema.org","@type":"WebPage",name,description,url:new URL(path,SITE_URL).toString(),isPartOf:{"@type":"WebSite",name:SITE_NAME,url:SITE_URL}};
+}
+export function appSchema() {
+  return {"@context":"https://schema.org","@type":"SoftwareApplication",name:SITE_NAME,description:siteDescription,applicationCategory:"LifestyleApplication",operatingSystem:"iOS, Android",downloadUrl:STORE_URLS.apple,installUrl:STORE_URLS.google,offers:{"@type":"Offer",price:0,priceCurrency:"USD",description:"Free download and shared to-do list; optional premium subscription."}};
+}
+export function faqSchema(items: {q:string;a:string}[]) {
+  return {"@context":"https://schema.org","@type":"FAQPage",mainEntity:items.map(x=>({"@type":"Question",name:x.q,acceptedAnswer:{"@type":"Answer",text:x.a}}))};
+}

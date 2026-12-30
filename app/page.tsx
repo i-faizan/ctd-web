@@ -1,54 +1,25 @@
-import type { Metadata } from "next";
-import { buildMetadata } from "@/lib/metadata";
-import {
-  softwareApplicationSchema,
-  organizationSchemaFull,
-  websiteSchema,
-  howToSchema,
-} from "@/lib/schema";
-import { getAllPosts } from "@/lib/blog";
-import Hero from "@/components/sections/hero";
-import SocialProofBar from "@/components/sections/social-proof-bar";
-import ProblemSolution from "@/components/sections/problem-solution";
-import FeatureShowcase from "@/components/sections/feature-showcase";
-import HowItWorks from "@/components/sections/how-it-works";
-import Testimonials from "@/components/sections/testimonials";
-import ComparisonTable from "@/components/sections/comparison-table";
-import CtaBanner from "@/components/sections/cta-banner";
-import FeaturedBlogPosts from "@/components/sections/featured-blog-posts";
-
-export const metadata: Metadata = buildMetadata({
-  title: "Couple Todo — The Shared To-Do List Built for Two",
-  description:
-    "Assign tasks, share grocery lists, plan dates, and tackle chores together. The beautifully simple to-do app built exclusively for couples. Free forever.",
-  path: "/",
-});
-
-export default function HomePage() {
-  const latestPosts = getAllPosts().slice(0, 3);
-
-  return (
-    <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify([
-            softwareApplicationSchema(),
-            organizationSchemaFull(),
-            websiteSchema(),
-            howToSchema(),
-          ]),
-        }}
-      />
-      <Hero />
-      <SocialProofBar />
-      <ProblemSolution />
-      <FeatureShowcase />
-      <HowItWorks />
-      <Testimonials />
-      <ComparisonTable />
-      {latestPosts.length > 0 && <FeaturedBlogPosts posts={latestPosts} />}
-      <CtaBanner />
-    </>
-  );
+import Link from "next/link";
+import { HeroVisual, DayDemo } from "@/components/interactive";
+import { StoreButtons, FeatureCard, CTA, FAQ, SectionTitle, JsonLd, UseCaseCard, Arrow, DownloadButton } from "@/components/ui";
+import { appSchema, meta, faqSchema } from "@/lib/metadata";
+import { features,useCases,faqs } from "@/lib/product";
+import { allPosts } from "@/lib/blog";
+import { ArticleCards } from "@/components/articles";
+import { SITE_URL,siteDescription } from "@/lib/site";
+export const metadata=meta("Memvey — Couples Journal & Shared To-Do List",siteDescription,"/");
+export default function Home(){
+ const recommended=["best-couple-apps","making-long-distance-feel-close","how-to-split-chores-fairly"];
+ const posts=allPosts();const guides=recommended.map(s=>posts.find(p=>p.slug===s)).filter(p=>p!==undefined);
+ return <>
+ <JsonLd data={[appSchema(),{"@context":"https://schema.org","@type":"Organization",name:"Memvey",url:SITE_URL,logo:SITE_URL+"/images/logo.png",contactPoint:{"@type":"ContactPoint",contactType:"customer support",email:"support@fyizan.com"}},{"@context":"https://schema.org","@type":"WebSite",name:"Memvey",url:SITE_URL},faqSchema(faqs)]}/>
+ <section className="hero"><div className="container hero-grid"><div className="hero-copy"><p className="kicker">A couples journal & shared to-do list</p><h1>Two days.<br/>One <span className="highlight marker">shared life.</span></h1><p className="lede">See your partner’s day unfold, hour by hour. Share the little moments, keep one to-do list, and feel close even when life takes you in different directions.</p><StoreButtons campaign="home" placement="hero"/><div className="trust-row"><span>Free shared to-dos</span><span>For iOS & Android</span><span>Private space for two</span></div><a className="text-link" href="#experience" data-analytics="demo_cta_click" data-placement="hero" data-destination="interactive_preview">See how it works <span aria-hidden="true">↓</span></a></div><HeroVisual/></div></section>
+ <div className="container"><div className="quick-strip"><div><span className="quick-icon">♡</span><span><strong>Feel present</strong><small>See each other’s hours.</small></span></div><div><span className="quick-icon">✓</span><span><strong>Share the load</strong><small>One to-do list for both.</small></span></div><div><span className="quick-icon">∞</span><span><strong>Keep the memories</strong><small>Relive your ordinary days.</small></span></div></div></div>
+ <section className="container section"><SectionTitle eyebrow="One app, made for two" title={<>A couples journal and <span className="highlight">one shared list.</span></>} description="Some moments are worth saving. Some things just need getting done. Now both have a home."/><div className="bento">{["shared-journal","shared-todo-list","long-distance-sync","memories"].map(s=><FeatureCard key={s} feature={features.find(f=>f.slug===s)!}/>)}</div><div style={{marginTop:25}}><Link className="text-link" href="/features">Explore every feature <Arrow/></Link></div></section>
+ <section className="section section-muted" id="experience"><div className="container showcase"><div className="showcase-copy"><SectionTitle eyebrow="Try a little of Memvey" title={<>Your life together, <span className="violet-text">in one place.</span></>} description="Tap through Today and To-dos. Heart a moment, add a task, or check something off. A little glimpse of how Memvey feels."/><p className="lede">Whether you’re sharing a 9 AM coffee or picking up groceries, the small things stay connected.</p><Link className="button secondary" href="/how-it-works">How Memvey works <Arrow/></Link></div><div className="showcase-visual"><DayDemo/></div></div></section>
+ <section className="section container"><SectionTitle eyebrow="Set up in three steps" title="A little closer starts here."/><div className="steps">{[{title:"Download Memvey",body:"Get Memvey on iPhone or Android. Start with the free shared to-do list."},{title:"Pair with your person",body:"Create an account and connect using your unique invite code. One private space, just for you two."},{title:"Make it yours",body:"Add tasks, start your introductory trial for moments, and share what feels right."}].map((s,i)=><article className="step-card" key={s.title}><div className="step-index">{i+1}</div><h3>{s.title}</h3><p>{s.body}</p></article>)}</div></section>
+ <section className="section section-muted"><div className="container"><SectionTitle eyebrow="Together looks different for everyone" title="For the way you live."/><div className="use-grid">{useCases.slice(0,3).map(u=><UseCaseCard useCase={u} key={u.slug}/>)}</div><div style={{marginTop:22}}><Link href="/use-cases" className="text-link">Find your way to use Memvey <Arrow/></Link></div></div></section>
+ <section className="section container"><div className="showcase"><div><SectionTitle eyebrow="Memvey Together" title={<>One subscription. <span className="highlight">Both of you.</span></>} description="Shared to-dos are free. Unlock ongoing journal capture, films, full memories, voice messages and more with Memvey Together."/><DownloadButton placement="pricing_teaser">Start with Memvey</DownloadButton><p style={{marginTop:15}}><Link href="/pricing" className="text-link">See pricing and what’s included <Arrow/></Link></p></div><div className="step-card" style={{background:"linear-gradient(145deg,var(--surface),var(--lavender))",padding:34}}><p className="mini-label">Yearly plan · prices may vary</p><strong style={{fontSize:"3.3rem",letterSpacing:"-.07em",display:"block"}}>$49.99<span style={{fontSize:"1rem",letterSpacing:0,color:"var(--muted)"}}> / year</span></strong><p>One subscription covers both paired accounts. Monthly and lifetime options are also available. A newly paired couple can start a one-day full-feature trial with no card.</p></div></div></section>
+ <section className="section section-muted"><div className="container"><SectionTitle eyebrow="The Memvey guides" title="Small ways to build a shared life." description="Practical ideas for sharing moments, staying connected across distance, and making everyday responsibilities a little easier."/><ArticleCards posts={guides}/><p style={{marginTop:23}}><Link href="/blog" className="text-link">All relationship & organization guides <Arrow/></Link></p></div></section>
+ <section className="section container faq-layout"><SectionTitle title="A few things you may be wondering."/><FAQ items={faqs}/></section><CTA/>
+ </>;
 }

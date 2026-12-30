@@ -1,0 +1,3 @@
+import Link from "next/link";
+import type {PostMeta} from "@/lib/blog";
+export function ArticleCards({posts}:{posts:PostMeta[]}){return <div className="article-grid">{posts.map(p=><Link className="article-card" href={`/blog/${p.slug}`} key={p.slug}><div className={`article-art article-${p.image}`}><span className="article-symbol">{p.image==="todo"?"✓":p.image==="sync"?"↔":p.image==="privacy"?"♡":p.image==="memory"?"✳":"∞"}</span></div><div className="article-card-content"><span className="mini-label">{p.category} · {p.readingTime}</span><h3>{p.title}</h3><p>{p.description}</p><span className="card-link">Read guide ↗</span></div></Link>)}</div>;}
