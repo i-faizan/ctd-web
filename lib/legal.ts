@@ -1,7 +1,7 @@
 export const privacySections = [
   {
     "title": "Overview",
-    "body": "Memvey is a private, two-person journal. It exists so you and one paired partner can capture small moments — a photo, a short video, a voice note, a few words — throughout the day, and see each other's day unfold hour by hour. There is no public feed, no stranger discovery, no algorithmic timeline, and no advertising.\n\nWe collect information to operate the mobile app and its paired features, and do not sell personal data. The website’s optional analytics are described below."
+    "body": "Memvey is a private, two-person journal. It exists so you and one paired partner can capture small moments — a photo, a short video, a voice note, a few words — throughout the day, and see each other's day unfold hour by hour. There is no public feed, no stranger discovery, no algorithmic timeline, and no advertising.\n\nWe collect information to operate the mobile app and its paired features, and do not sell personal data. The website’s first-party usage analytics are described below."
   },
   {
     "title": "Information we collect",
@@ -9,7 +9,7 @@ export const privacySections = [
   },
   {
     "title": "What we do NOT collect",
-    "body": "No location metadata in photos — EXIF location is stripped before upload.\nNo advertising identifiers (IDFA / Android Advertising ID).\nNo contacts, calendar, or other apps' data.\nNo health, financial, or government-ID data.\nThe mobile app does not use analytics or crash-reporting SDKs. Optional website analytics are described separately below."
+    "body": "No location metadata in photos — EXIF location is stripped before upload.\nNo advertising identifiers (IDFA / Android Advertising ID).\nNo contacts, calendar, or other apps' data.\nNo health, financial, or government-ID data.\nThe mobile app does not use analytics or crash-reporting SDKs. Website usage analytics are described separately below."
   },
   {
     "title": "How we use your information",
@@ -21,7 +21,7 @@ export const privacySections = [
   },
   {
     "title": "Third-party service providers",
-    "body": "Google Firebase (Authentication, Cloud Firestore, Cloud Storage, Cloud Functions, Cloud Messaging) — account sign-in, database, media storage, backend logic, and push delivery.\n\nRevenueCat — subscription and entitlement management.\n\nApple App Store / Google Play Billing — payment processing (card details are held entirely by Apple/Google, never by us).\n\nWe use no advertising network, no analytics-for-advertising SDK, and no data broker. Google Analytics 4 may process optional website usage information if the visitor consents and the site is configured to use it."
+    "body": "Google Firebase (Authentication, Cloud Firestore, Cloud Storage, Cloud Functions, Cloud Messaging) — account sign-in, database, media storage, backend logic, and push delivery.\n\nRevenueCat — subscription and entitlement management.\n\nApple App Store / Google Play Billing — payment processing (card details are held entirely by Apple/Google, never by us).\n\nWe use no advertising network, no analytics-for-advertising SDK, and no data broker. Website hosting and the configured analytics database provider (Vercel and Upstash Redis when hosted on Vercel) process limited website usage information on our behalf."
   },
   {
     "title": "Push notifications",
@@ -53,7 +53,7 @@ export const privacySections = [
   },
   {
     "title": "Tracking & advertising",
-    "body": "Memvey does not track you across other companies' apps or websites, does not use advertising identifiers, and does not serve third-party ads — so the app does not require an App Tracking Transparency (ATT) prompt on iOS.\n\nThis marketing website may use Google Analytics 4 only if you choose Allow analytics and the site owner has configured it. It records site page views, feature page visits, approximate article reading progress, demonstration clicks, download clicks, and external link domains/paths. Analytics cookies and browser or device information may be processed by Google. No journal contents, to-do text, chat messages, account identifiers or email addresses are sent by these events. Google Signals and ad personalization are disabled. You can decline or change preferences using Cookie preferences in the footer. Store links include non-personal campaign parameters; the app stores have their own privacy policies."
+    "body": "Memvey does not track you across other companies' apps or websites, does not use advertising identifiers, and does not serve third-party ads — so the app does not require an App Tracking Transparency (ATT) prompt on iOS.\n\nThis marketing website uses first-party, cookieless usage analytics to understand how visitors discover and navigate Memvey. We record an ephemeral tab-session identifier, public page paths, timing and visibility, scroll depth, button and link actions, store clicks, referring domain, bounded campaign parameters, broad device/browser/OS categories and country when supplied by the host. We do not record raw IP addresses in analytics, persistent visitor identifiers, full referrer URLs, form values, search queries, typed text, journal contents, to-do contents, account identifiers or payment details. Analytics is separate from the mobile app. Reports cover up to 90 days, subject to a 50,000-event limit; expired records are pruned on storage activity. You may stop future collection with Disable site analytics in the footer; we also respect supported Global Privacy Control and Do Not Track signals. The website stores only the opt-out preference in browser storage for this feature. Store links include non-personal campaign parameters; the app stores have their own privacy policies."
   },
   {
     "title": "Changes to this policy",

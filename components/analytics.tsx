@@ -1,108 +1,186 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { GA_ID } from "@/lib/site";
+import { publicPath, safeHost, safeLabel, sourceFrom, type AnalyticsEvent, type EventType } from "@/lib/analytics/model";
 
-type Consent = "granted" | "denied" | null;
-type Gtag = (...args: unknown[])=>void;
-type AnalyticsWindow=Window & {dataLayer?:unknown[];gtag?:Gtag;[key:`ga-disable-${string}`]:boolean|undefined};
-const KEY="memvey-analytics-consent";
-function win(){return window as unknown as AnalyticsWindow;}
-function emit(name:string,params:Record<string,unknown>={}) {
-  if (!GA_ID || win()[`ga-disable-${GA_ID}`] || !win().gtag) return;
-  win().gtag?.("event",name,{...params,page_path:location.pathname,page_location:location.origin+location.pathname,transport_type:"beacon"});
+const OPT_OUT = "memvey-analytics-opt-out";
+const LEGACY = "memvey-analytics-consent";
+const PREF_EVENT = "memvey-analytics-preference";
+const ENDPOINT = "/api/analytics/collect";
+const PERIOD = 15_000;
+const IDLE = 60_000;
+let optedOutInMemory = false;
+function disabled() {
+  try { return optedOutInMemory || navigator.doNotTrack === "1" || localStorage.getItem(OPT_OUT) === "yes" || localStorage.getItem(LEGACY) === "denied" || (navigator as Navigator & {globalPrivacyControl?:boolean}).globalPrivacyControl === true; }
+  catch { return optedOutInMemory || navigator.doNotTrack === "1" || (navigator as Navigator & {globalPrivacyControl?:boolean}).globalPrivacyControl === true; }
 }
-function enableGA(){
-  if(!GA_ID || !/^G-[A-Z0-9]+$/i.test(GA_ID)) return;
-  const w=win(); w[`ga-disable-${GA_ID}`]=false;
-  if(w.gtag) { w.gtag("consent","update",{analytics_storage:"granted",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"}); return; }
-  w.dataLayer=w.dataLayer||[];
-  // Keep the standard gtag Arguments queue shape.
-  // eslint-disable-next-line prefer-rest-params
-  w.gtag=function(){w.dataLayer?.push(arguments);};
-  w.gtag("consent","default",{analytics_storage:"granted",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"});
-  w.gtag("js",new Date());
-  w.gtag("config",GA_ID,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false});
-  const script=document.createElement("script");script.async=true;script.src="https://www.googletagmanager.com/gtag/js?id="+encodeURIComponent(GA_ID);script.id="memvey-ga";document.head.appendChild(script);
+type Page = {id:string; path:string; started:number; active:number; visible:number; last:number; lastInput:number; scroll:number; checkpoint:number; focused:boolean; shown:boolean};
+function context() {
+  const url = new URL(location.href);
+  let referrer: string | undefined;
+  try { const ref = new URL(document.referrer); if (ref.origin !== location.origin) referrer = safeHost(ref.hostname); } catch {}
+  const source = safeLabel(url.searchParams.get("utm_source")), medium = safeLabel(url.searchParams.get("utm_medium")), campaign = safeLabel(url.searchParams.get("utm_campaign"));
+  const ua = navigator.userAgent;
+  const device = /iPad|Tablet|Android(?!.*Mobile)/i.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1) ? "tablet" : /Mobile|iPhone|Android/i.test(ua) ? "mobile" : "desktop";
+  const browser = /Edg/i.test(ua) ? "Edge" : /OPR|Opera/i.test(ua) ? "Opera" : /Firefox|FxiOS/i.test(ua) ? "Firefox" : /Chrome|CriOS/i.test(ua) ? "Chrome" : /Safari/i.test(ua) ? "Safari" : "Other";
+  const os = /iPhone|iPad|iPod/.test(ua) || (device === "tablet" && /Macintosh/.test(ua)) ? "iOS" : /Android/.test(ua) ? "Android" : /Windows/.test(ua) ? "Windows" : /Macintosh/.test(ua) ? "macOS" : /Linux/.test(ua) ? "Linux" : "Other";
+  return {...sourceFrom(referrer, source, medium), campaign, referrer, device:device as AnalyticsEvent["device"], browser, os};
 }
-function disableGA(){
-  if(!GA_ID) return;
-  win()[`ga-disable-${GA_ID}`]=true;
-  win().gtag?.("consent","update",{analytics_storage:"denied",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"});
-  for(const c of document.cookie.split(";")){
-    const k=c.trim().split("=")[0];
-    if(k==="_ga"||k.startsWith("_ga_")){
-      document.cookie=`${k}=; Max-Age=0; path=/; SameSite=Lax`;
-      const parts=location.hostname.split(".");
-      for(let i=0;i<parts.length-1;i++)document.cookie=`${k}=; Max-Age=0; path=/; domain=.${parts.slice(i).join(".")}; SameSite=Lax`;
+class Tracker {
+  private session = "";
+  private acquisition: ReturnType<typeof context> | undefined;
+  private page: Page | undefined;
+  private queue: AnalyticsEvent[] = [];
+  private sending = false;
+  private timer: number | undefined;
+  private scrollTimer: number | undefined;
+  private clock() { return performance.now(); }
+  private account() {
+    const p = this.page; if (!p) return;
+    const now = this.clock();
+    if (p.shown) {
+      p.visible += Math.max(0, now - p.last);
+      if (p.focused) p.active += Math.max(0, Math.min(now, p.lastInput + IDLE) - p.last);
     }
+    p.last = now;
   }
-}
-export function Analytics() {
-  const pathname=usePathname();
-  const [consent,setConsent]=useState<Consent>(null);
-  const [loaded,setLoaded]=useState(false);
-  const [settings,setSettings]=useState(false);
-  const seen=useRef<string|null>(null);
-  const read=useRef(new Set<string>());
-  useEffect(()=>{
-    let value:string|null=null;try{value=localStorage.getItem(KEY);}catch{} const c=value==="granted"||value==="denied"?value:null;
-    // Restoring a browser preference is a client-side synchronization.
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setConsent(c); setLoaded(true);
-    const open=()=>setSettings(true);
-    window.addEventListener("memvey-cookie-settings",open);
-    return()=>window.removeEventListener("memvey-cookie-settings",open);
-  },[]);
-  useEffect(()=>{
-    if (!GA_ID || !loaded) return;
-    if(consent==="granted")enableGA();else {disableGA();seen.current=null;}
-  },[consent,loaded]);
-  useEffect(()=>{
-    if(!GA_ID||consent!=="granted"||!pathname)return;
-    if(seen.current===pathname)return;
-    seen.current=pathname;
-    emit("page_view",{page_location:location.origin+pathname,page_title:document.title});
-    if(pathname==="/features"||pathname.startsWith("/features/"))emit("feature_page_view",{feature_slug:pathname.split("/")[2]||"overview"});
-  },[consent,pathname]);
-  useEffect(()=>{
-    if(!GA_ID||consent!=="granted")return;
-    const handleClick=(event:MouseEvent)=>{
-      if(!(event.target instanceof Element))return;
-      const target=event.target.closest<HTMLElement>("[data-analytics],a[href]");
-      if(!target)return;
-      const name=target.dataset.analytics;
-      if(name)emit(name,{placement:target.dataset.placement||"unknown",platform:target.dataset.platform||"website",destination:target.dataset.destination||"internal"});
-      const link=target.closest("a[href]") as HTMLAnchorElement|null;
-      if(link){try{const u=new URL(link.href,location.origin);if(["http:","https:"].includes(u.protocol)&&u.origin!==location.origin)emit("outbound_link_click",{link_domain:u.hostname,link_path:u.pathname,placement:target.dataset.placement||"content"});}catch{}}
-    };
-    document.addEventListener("click",handleClick,true);
-    return()=>document.removeEventListener("click",handleClick,true);
-  },[consent]);
-  useEffect(()=>{
-    if(!GA_ID||consent!=="granted"||!pathname?.startsWith("/blog/")||read.current.has(pathname))return;
-    let timer:number|undefined;
-    const check=()=>{
-      if(read.current.has(pathname))return;
-      const article=document.querySelector("[data-article-body]");
-      if(!article)return;
-      const bounds=article.getBoundingClientRect();
-      if(bounds.top<=0 && (window.innerHeight-bounds.top)/Math.max(1,bounds.height)>=.75){
-        read.current.add(pathname);emit("blog_post_read",{article_slug:pathname.split("/")[2],percent_scrolled:75});
+  private emit(type: EventType, fields: Partial<AnalyticsEvent> = {}) {
+    const p = this.page; if (!p || disabled()) return;
+    this.account();
+    this.queue.push({id:crypto.randomUUID(),session:this.session,page:p.id,at:Date.now(),path:p.path,type,
+      active:Math.round(p.active),visible:Math.round(p.visible),elapsed:Math.round(this.clock()-p.started),scroll:p.scroll,...fields});
+    if (this.queue.length >= 20) void this.flush();
+    if (this.queue.length > 400) this.queue.splice(0, this.queue.length - 400);
+  }
+  private async flush(beacon = false) {
+    if (disabled()) { this.queue = []; return; }
+    if (!this.queue.length || (this.sending && !beacon)) return;
+    if (beacon) {
+      // Include pending in-flight IDs as needed via normal retries; server deduplicates.
+      while (this.queue.length) {
+        const batch = this.queue.slice(0,20).filter(e=>e.session===this.queue[0].session);
+        if (!navigator.sendBeacon?.(ENDPOINT,new Blob([JSON.stringify({events:batch})],{type:"application/json"}))) {
+          void fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({events:batch}),keepalive:true}).catch(()=>{});
+        }
+        const ids = new Set(batch.map(e=>e.id)); this.queue=this.queue.filter(e=>!ids.has(e.id));
       }
-    };
-    const scroll=()=>{if(timer!==undefined)return;timer=window.setTimeout(()=>{timer=undefined;check();},100);};
-    window.addEventListener("scroll",scroll,{passive:true});check();
-    return()=>{window.removeEventListener("scroll",scroll);if(timer!==undefined)window.clearTimeout(timer);};
-  },[pathname,consent]);
-  function choose(value:Exclude<Consent,null>){
-    try{localStorage.setItem(KEY,value);}catch{}setConsent(value);setSettings(false);
-    if(value==="denied")disableGA();
+      return;
+    }
+    const batch = this.queue.slice(0,20).filter(e=>e.session===this.queue[0].session);
+    this.sending = true;
+    try {
+      const res = await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({events:batch}),keepalive:true});
+      if (res.ok || [400,413,429].includes(res.status)) {
+        const ids = new Set(batch.map(e=>e.id)); this.queue = this.queue.filter(e=>!ids.has(e.id));
+      }
+    } catch {} finally { this.sending = false; }
   }
-  if(!GA_ID||!loaded||(!settings&&consent!==null))return null;
-  return <aside className="cookie-panel" role="region" aria-label="Analytics preferences">
-    <strong>Your privacy, your choice.</strong><p>Allow optional site usage analytics to help improve Memvey. We don’t use them for advertising. <a href="/privacy">Privacy policy</a></p>
-    <div className="cookie-actions"><button className="button secondary" onClick={()=>choose("denied")}>Decline</button><button className="button primary" onClick={()=>choose("granted")}>Allow analytics</button></div>
-  </aside>;
+  navigate(raw: string) {
+    const path = publicPath(raw);
+    if (!path || disabled()) { this.stop(); return; }
+    if (this.page?.path === path) return;
+    if (this.page) this.emit("page_exit");
+    if (!this.session) { this.session = crypto.randomUUID(); this.acquisition = context(); }
+    const now = this.clock();
+    this.page = {id:crypto.randomUUID(),path,started:now,active:0,visible:0,last:now,lastInput:now,scroll:0,checkpoint:0,focused:document.hasFocus(),shown:!document.hidden};
+    this.emit("page_view",this.acquisition);
+    void this.flush();
+  }
+  private measureScroll = () => {
+    const p = this.page; if (!p) return;
+    const max = document.documentElement.scrollHeight - innerHeight;
+    if (max <= 8) return;
+    const depth = Math.round(Math.max(0,Math.min(100,scrollY/max*100)));
+    p.scroll = Math.max(p.scroll,depth);
+    const checkpoint = Math.floor(p.scroll/25)*25;
+    if (checkpoint > p.checkpoint) { p.checkpoint = checkpoint; this.emit("scroll"); }
+  };
+  private scrolling = () => { this.activity(); if (this.scrollTimer === undefined) this.scrollTimer = window.setTimeout(()=>{this.scrollTimer=undefined;this.measureScroll();},120); };
+  private activity = () => { if(this.page){this.account();this.page.lastInput=this.clock();} };
+  private visibility = () => {
+    const p = this.page; if (!p) return;
+    this.account(); p.shown=!document.hidden;p.focused=document.hasFocus();
+    if(p.shown)p.lastInput=this.clock();
+    this.emit("visibility",{state:p.shown?"visible":"hidden"}); if(!p.shown)void this.flush(true);
+  };
+  private focus = () => { this.account(); if(this.page){this.page.focused=document.hasFocus(); if(this.page.focused)this.page.lastInput=this.clock();} };
+  private click = (event: MouseEvent) => {
+    if (!this.page || !(event.target instanceof Element)) return;
+    if(event.target.closest("[data-analytics-ignore]")) return;
+    const element = event.target.closest<HTMLElement>("a[href],button,summary,[role=button],input[type=button],input[type=submit]");
+    if(!element)return;
+    this.activity();
+    const d = element.dataset;
+    let destination = safeLabel(d.destination);
+    let platform: AnalyticsEvent["platform"];
+    const link = element.closest<HTMLAnchorElement>("a[href]");
+    if(link) {
+      try {
+        const url = new URL(link.href,location.href);
+        if(url.protocol==="http:"||url.protocol==="https:"){
+          destination = destination || (url.origin===location.origin ? (url.hash && url.pathname===location.pathname ? "section anchor" : publicPath(url.pathname) || "internal") : safeHost(url.hostname));
+          if(url.hostname==="apps.apple.com") platform="ios";
+          if(url.hostname==="play.google.com") platform="android";
+        } else if(url.protocol==="mailto:")destination="email support";
+      }catch{}
+    }
+    const placement = safeLabel(d.placement) || (element.closest("header") ? "header" : element.closest("footer") ? "footer" : "content");
+    const label = safeLabel(d.analytics) || safeLabel(d.analyticsLabel) || (element.matches("summary")?"FAQ toggle":element.matches("a")?"link":element.matches("button")?"button":"control");
+    this.emit(platform?"store_click":"click",{label,placement,destination,platform});
+    if(platform || link)void this.flush();
+  };
+  private submit = (event: SubmitEvent) => {
+    if(event.target instanceof Element && !event.target.closest("[data-analytics-ignore]")) this.emit("form_submit",{label:safeLabel((event.target as HTMLElement).dataset.analyticsLabel)||"form",placement:"content"});
+  };
+  private hide = () => { this.measureScroll(); this.emit("page_exit");void this.flush(true);this.page=undefined; };
+  private show = (e: PageTransitionEvent) => { if(e.persisted)this.navigate(location.pathname); };
+  start() {
+    if(this.timer!==undefined)return;
+    document.addEventListener("click",this.click,true);
+    document.addEventListener("auxclick",this.click,true);
+    document.addEventListener("submit",this.submit,true);
+    document.addEventListener("visibilitychange",this.visibility);
+    window.addEventListener("focus",this.focus);window.addEventListener("blur",this.focus);
+    window.addEventListener("scroll",this.scrolling,{passive:true});
+    window.addEventListener("pointerdown",this.activity,{passive:true});
+    window.addEventListener("keydown",this.activity);
+    window.addEventListener("pagehide",this.hide);window.addEventListener("pageshow",this.show);
+    this.timer=window.setInterval(()=>{
+      if(this.page && !document.hidden){
+        this.measureScroll();const now=this.clock();
+        if(now-this.page.lastInput<=IDLE+PERIOD)this.emit("page_progress");
+      }
+      void this.flush();
+    },PERIOD);
+  }
+  stop() {
+    if(this.page && !disabled()){this.emit("page_exit");void this.flush(true);}
+    this.page=undefined;this.session="";this.acquisition=undefined;
+    if(disabled())this.queue=[];
+  }
+  dispose() {
+    this.stop();
+    document.removeEventListener("click",this.click,true);document.removeEventListener("auxclick",this.click,true);document.removeEventListener("submit",this.submit,true);document.removeEventListener("visibilitychange",this.visibility);
+    window.removeEventListener("focus",this.focus);window.removeEventListener("blur",this.focus);window.removeEventListener("scroll",this.scrolling);window.removeEventListener("pointerdown",this.activity);window.removeEventListener("keydown",this.activity);
+    window.removeEventListener("pagehide",this.hide);window.removeEventListener("pageshow",this.show);
+    window.clearInterval(this.timer);window.clearTimeout(this.scrollTimer);this.timer=undefined;
+  }
 }
-export function CookieSettings(){return GA_ID?<button className="footer-button" onClick={()=>window.dispatchEvent(new Event("memvey-cookie-settings"))}>Cookie preferences</button>:null;}
+const tracker = new Tracker();
+export function Analytics() {
+  const path=usePathname();
+  useEffect(()=>{tracker.start();const change=()=>tracker.navigate(location.pathname);window.addEventListener(PREF_EVENT,change);return()=>{window.removeEventListener(PREF_EVENT,change);tracker.dispose();};},[]);
+  useEffect(()=>{if(path)tracker.navigate(path);},[path]);
+  return null;
+}
+export function CookieSettings() {
+  const [off,setOff]=useState(false);
+  useEffect(()=>{ // eslint-disable-next-line react-hooks/set-state-in-effect
+    setOff(disabled());},[]);
+  function toggle() {
+    const next=!off; optedOutInMemory=next;
+    try{localStorage.setItem(OPT_OUT,next?"yes":"no");localStorage.removeItem(LEGACY);}catch{}
+    setOff(disabled());window.dispatchEvent(new Event(PREF_EVENT));
+  }
+  return <button data-analytics-ignore className="footer-button" type="button" onClick={toggle}>{off?"Enable site analytics":"Disable site analytics"}</button>;
+}

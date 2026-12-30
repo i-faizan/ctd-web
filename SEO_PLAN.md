@@ -122,21 +122,12 @@ Pillar: `/features/privacy`.
 
 ## Launch and measurement
 
-1. Confirm production domain and GA4 ID; update environment; build.
+1. Confirm production domain and connect the persistent analytics store; build.
 2. Verify every store link and mobile redirect on real devices. Validate canonical sitemap, structured data via Search Console and Rich Results Test; no fabricated aggregate rating. Submit sitemap and request indexing of homepage, journal, tasks, and long-distance pillars.
 3. Check Search Console weekly: impressions, clicks, non-brand queries, indexed pages, canonical selections, mobile CWV. Update titles/descriptions where CTR is weak. Track query overlap so competing pages clarify distinct intents.
-4. GA4: mark `download_cta_click` with store destination as the core funnel (clicks are not installs). Add custom dimensions for placement, platform, destination, feature_slug, article_slug, link_domain, link_path, and percent_scrolled. Confirm actual store analytics separately.
+4. Use /analytics to track landing pages, referral domains, navigation paths, scroll depth, engagement time, download CTA clicks and store clicks. Confirm actual installs through the platform stores separately.
 5. Each month review guide accuracy, fresh product details, broken links and top queries; expand the highest-demand guides with verified examples, original screenshots and useful comparisons. Publish no fabricated review counts or statistics.
 
-## Analytics event contract
+## First-party analytics event contract
 
-| Name | Trigger | Useful parameters |
-|---|---|---|
-| page_view | Consented initial view and SPA pathname navigation | page_path, page_location, page_title |
-| download_cta_click | Download navigation CTA or actual app-store link click | placement, platform, destination, page_path |
-| demo_cta_click | See preview CTA; interactive journal/to-do tabs, hearts, task toggles or add button | placement, destination, page_path |
-| feature_page_view | Feature hub or feature detail view | feature_slug, page_path |
-| blog_post_read | At least 75% of the article, once per visit per article | article_slug, percent_scrolled, page_path |
-| outbound_link_click | HTTP(S) external destination link, including store clicks | link_domain, link_path, placement, page_path |
-
-Analytics loads only with a valid configured measurement ID and an accepted preference. No demo-task text or account information is sent by the custom events. Use a GA4 property with advertising features disabled and review Enhanced Measurement settings to avoid unintended duplicate page/outbound/scroll collection; use DebugView for a live smoke test before launch. Real app installs require attribution in the platform stores, not just website click events.
+See [ANALYTICS.md](ANALYTICS.md) for the implemented event contract, reports, storage, privacy and testing. No Google Analytics account is required. Store clicks indicate intent, not actual installs.

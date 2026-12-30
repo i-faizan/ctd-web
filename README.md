@@ -8,7 +8,6 @@ Use Node 24 (or a Next.js 16-compatible Node version; the native test script use
 
 ```sh
 npm ci
-cp .env.example .env.local
 npm run dev
 ```
 
@@ -17,7 +16,7 @@ Visit http://localhost:3000. Existing local node_modules are present in the prep
 ### Deployment settings
 
 - Set `NEXT_PUBLIC_SITE_URL` to the **confirmed** final canonical domain before building. The existing Memvey web config used `https://hourstory.app`; this is the fallback, not a claim about domain ownership or a newly registered URL.
-- Set `NEXT_PUBLIC_GA_ID` to your actual GA4 Measurement ID (not a secret). Analytics is disabled until configured and requires optional user consent.
+- First-party analytics is built in; see **ANALYTICS.md** for local storage, Vercel Redis integration and admin access. No manually configured analytics environment variables or Google Analytics account are required.
 - The exact Apple and Google store URLs requested are built-in defaults. Optional env overrides are shown in .env.example. URLSearchParams sets the UTM parameters without losing existing query values.
 - Set the final domain's redirects for old Couple Todo and Hourstory domains at your hosting provider. Existing site path redirects are in next.config.ts.
 - The public app-ads.txt from the original site was preserved, not assigned to a new advertising account. Confirm whether it remains needed for the merged app before removing it.
@@ -40,19 +39,19 @@ The default build script uses Webpack because in this workspace Turbopack's CSS 
 - 39 individual MDX guides with topical interlinking, unique OG images and a search/category filter.
 - Sitemap, robots, RSS, JSON-LD, canonical metadata and legacy redirects.
 - Responsive light/dark design, self-hosted Plus Jakarta Sans and Pacifico, app screenshots, interactive local demonstration (not the actual app/backend).
-- Store tracking URLs and consent-gated GA4 instrumentation.
+- Store tracking URLs and first-party analytics and a private dashboard.
 
 ## Content and maintenance
 
 See `SEO_PLAN.md` for every published article, mapped query, pillar, intent, page linkage and rollout/measurement plan. Source guides live at `content/blog/*.mdx`; use the existing frontmatter pattern. To add a new guide, author its content, run `npm run og`, and rebuild. This regenerates individual share images from the app's supplied imagery. The OG generation uses the installed Next image rendering dependency and pre-optimized WebP previews; the site's own fonts come directly from the app.
 
-Product features and use cases live in `lib/product.ts`. Store links, site name, nav, and canonical origin are in `lib/site.ts`. Website analytics lives in `components/analytics.tsx`. Mobile prices and entitlement rules come from the app's December 2026 store listing and code; check the actual in-app store offering before publishing future updates.
+Product features and use cases live in `lib/product.ts`. Store links, site name, nav, and canonical origin are in `lib/site.ts`. Website analytics lives in `components/analytics.tsx`, `lib/analytics/`, and `app/analytics/`. Mobile prices and entitlement rules come from the app's December 2026 store listing and code; check the actual in-app store offering before publishing future updates.
 
 ## Launch checklist
 
-- Confirm domain; supply GA4 ID; test consent, event collection in DebugView and SPA navigation on a real browser.
+- Confirm domain; connect persistent analytics storage on Vercel; change the requested weak admin password before production; exercise SPA navigation, collection and deletion using the private dashboard.
 - Check native App Store and Play Store destinations on both devices.
-- Review legal copy: it was adapted from the app's existing legal screens, with the actual optional foreground location behavior and consent-based website analytics added. The mobile app policy source still said no location data; update it to match actual shipping behavior if the location feature ships. Have the owner review final legal text and applicable requirements before public deployment.
+- Review legal copy: it was adapted from the app's existing legal screens, with the actual optional foreground location behavior and first-party website analytics added. The mobile app policy source still said no location data; update it to match actual shipping behavior if the location feature ships. Have the owner review final legal text and applicable requirements before public deployment.
 - Verify layout/keyboard interaction on mobile and desktop, and performance via real-user metrics/Lighthouse. Static build and link/metadata checks are not a substitute for visual browser and analytics tests.
 - No live publish, domain or external account modification was performed.
 

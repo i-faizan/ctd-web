@@ -39,3 +39,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# First-party local analytics (never commit visitor data)
+/.analytics-data/
