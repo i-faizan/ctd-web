@@ -173,7 +173,7 @@ export function Analytics() {
   useEffect(()=>{if(path)tracker.navigate(path);},[path]);
   return null;
 }
-export function CookieSettings() {
+export function CookieSettings({enable="Enable site analytics",disable="Disable site analytics"}:{enable?:string;disable?:string}={}) {
   const [off,setOff]=useState(false);
   useEffect(()=>{ // eslint-disable-next-line react-hooks/set-state-in-effect
     setOff(disabled());},[]);
@@ -182,5 +182,5 @@ export function CookieSettings() {
     try{localStorage.setItem(OPT_OUT,next?"yes":"no");localStorage.removeItem(LEGACY);}catch{}
     setOff(disabled());window.dispatchEvent(new Event(PREF_EVENT));
   }
-  return <button data-analytics-ignore className="footer-button" type="button" onClick={toggle}>{off?"Enable site analytics":"Disable site analytics"}</button>;
+  return <button data-analytics-ignore className="footer-button" type="button" onClick={toggle}>{off?enable:disable}</button>;
 }

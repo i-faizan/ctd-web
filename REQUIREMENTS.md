@@ -10,3 +10,5 @@ Source of truth: the supplied Flutter project at /Users/faizan/Desktop/fyizan/hs
 - Use user-provided Apple/Google URLs and preserve their existing query parameters in tracked CTA links.
 - Verify no-emit TypeScript, lint, unit tests, full build and generated HTML/sitemap/internal links.
 - Do not deploy or claim verification of production analytics storage until Redis is connected and tested.
+
+- Support English, French, Spanish, German, Simplified Chinese, Arabic (RTL), and Japanese. Preserve English URLs, generate only translated routes, add reciprocal hreflang and language-aware analytics. See LOCALIZATION.md.

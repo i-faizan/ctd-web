@@ -72,3 +72,7 @@ npm run build
 ```
 
 If your original project has changed, the patch check may fail; stop and resolve differences instead of overwriting unrelated work. Review modifications and commit only once you are satisfied.
+
+## Multilingual website
+
+Memvey supports English plus French, Spanish, German, Simplified Chinese, Arabic and Japanese. English URLs are unchanged. The other languages use /fr, /es, /de, /zh, /ar and /ja. Each has 33 localized pages, including all main marketing, feature and use-case routes and three priority guides. Remaining guides and full legal documents are explicitly marked English. Language SEO, RTL Arabic, language-aware analytics and the translation maintenance workflow are documented in [LOCALIZATION.md](LOCALIZATION.md).

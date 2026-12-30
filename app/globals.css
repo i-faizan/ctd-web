@@ -21,3 +21,41 @@ html[data-theme=dark]{--paper:#0d0d14;--surface:#191924;--ink:#f7f6fb;--muted:#b
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
 
 @media(max-width:340px){.store-badge{min-width:0;padding:8px 10px}.store-badge strong{font-size:.82rem}.float-left{top:45px}.float-right{bottom:55px}.hero-visual{min-height:410px}.article-art::after{right:3%}}
+
+/* Native-language navigation and right-to-left support. */
+.language-switcher{position:relative;flex-shrink:0;font-size:.8rem;color:var(--ink);z-index:60}
+.language-switcher summary{list-style:none;display:flex;align-items:center;gap:5px;border:1px solid var(--ring);border-radius:100px;background:var(--surface);min-height:41px;padding:7px 10px;cursor:pointer;font-weight:800}
+.language-switcher summary::-webkit-details-marker{display:none}
+.language-menu{position:absolute;inset-inline-end:0;top:calc(100% + 8px);min-width:170px;padding:5px;background:var(--surface);border:1px solid var(--ring);border-radius:14px;box-shadow:var(--shadow)}
+.language-menu a{display:flex;justify-content:space-between;align-items:center;gap:12px;border-radius:9px;padding:9px 12px;font-size:.86rem;font-weight:700}
+.language-menu a:hover,.language-menu a[aria-current=true]{background:var(--lavender);color:var(--violet)}
+.localized-site .site-header .header-inner{gap:12px}.localized-site .desktop-nav{gap:16px}.localized-site .desktop-nav a{font-size:.82rem}
+.localized-site .hero-copy h1{font-size:clamp(2.5rem,5vw,4.8rem);overflow-wrap:anywhere}
+.localized-site h1,.localized-site h2,.localized-site h3{overflow-wrap:anywhere}
+.localized-site .feature-card{min-height:410px}.localized-site .feature-card-copy{flex-shrink:0}.localized-site .use-card{min-width:0}
+.localized-site .button,.localized-site .store-badge{white-space:normal}
+.localized-site .header-actions .button{white-space:nowrap}
+.localized-site .hero-visual .float-card strong{font-size:.8rem}.localized-site .hero-visual .float-card small{font-size:.69rem}
+.localized-site .guide-language{display:inline-block;background:var(--lavender);color:var(--violet);border-radius:8px;padding:3px 8px;margin-bottom:8px;font-size:.71rem;font-weight:800}
+.localized-site .prose{max-width:790px;margin-inline:auto}.localized-site .legal-notice{border:1px solid var(--ring);border-radius:18px;padding:20px;background:var(--surface);margin-bottom:22px}
+.localized-site .local-guide .prose{max-width:780px}.localized-site .local-guide .prose p{font-size:1.05rem}
+html[lang=zh-Hans] body,html[lang=ja] body{font-family:Jakarta,"Hiragino Sans","PingFang SC","Yu Gothic","Microsoft YaHei",Arial,sans-serif}
+html[dir=rtl] body{font-family:Jakarta,"Noto Sans Arabic","Geeza Pro",Tahoma,Arial,sans-serif}
+html[dir=rtl] h1,html[dir=rtl] h2,html[dir=rtl] h3,html[dir=rtl] .kicker,html[lang=zh-Hans] h1,html[lang=zh-Hans] h2,html[lang=ja] h1,html[lang=ja] h2{letter-spacing:0}
+html[dir=rtl] .desktop-nav,html[dir=rtl] .footer-grid,html[dir=rtl] .hero-copy,html[dir=rtl] .page-hero-copy,html[dir=rtl] .section-heading,html[dir=rtl] .prose{text-align:start}
+html[dir=rtl] .brand,html[dir=rtl] .hero-phone,html[dir=rtl] .phone-image,html[dir=rtl] .store-badge svg{direction:ltr}
+html[dir=rtl] .prose ol,html[dir=rtl] .prose ul{padding-inline-start:1.5em;padding-inline-end:0}
+html[dir=rtl] .comparison th,html[dir=rtl] .comparison td{text-align:start}
+html[dir=rtl] .skip-link{left:auto;right:12px}
+@media(max-width:1150px){.localized-site .desktop-nav{display:none}.localized-site .menu-toggle{display:grid}.localized-site .mobile-nav{display:flex;flex-direction:column;background:var(--surface);border-top:1px solid var(--ring);padding:8px 20px 18px}.localized-site .mobile-nav a{padding:11px 8px;font-weight:700;border-bottom:1px solid var(--ring);font-size:.92rem}}
+@media(max-width:950px){.desktop-nav{display:none}.menu-toggle{display:grid}.mobile-nav{display:flex;flex-direction:column;background:var(--surface);border-top:1px solid var(--ring);padding:8px 20px 18px}.mobile-nav a{padding:11px 8px;font-weight:700;border-bottom:1px solid var(--ring);font-size:.92rem}}
+@media(max-width:560px){.language-switcher summary{min-height:37px;padding:6px 8px;gap:4px}.language-switcher summary svg:last-child{display:none}.language-switcher summary span{font-size:.65rem}.localized-site .hero-copy h1{font-size:clamp(2.45rem,9vw,3.65rem)}.localized-site .feature-card{min-height:380px}.localized-site .hero-visual .float-card strong{font-size:.63rem}.localized-site .hero-visual .float-card small{font-size:.55rem}.localized-site .header-inner{gap:5px}}
+.language-notice{display:block;padding:7px 10px;font-size:.7rem;line-height:1.4;color:var(--muted);max-width:200px;border-bottom:1px solid var(--ring);margin-bottom:4px}
+.localized-site .language-switcher summary{white-space:nowrap}
+.localized-site .language-menu{min-width:190px}
+.localized-site .float-card{max-width:48%}
+.localized-site .float-card strong,.localized-site .float-card small{overflow-wrap:anywhere}
+.localized-site .feature-card-art .todo-illustration{max-width:100%}
+html[dir=rtl] .demo-task{text-align:start}
+@media(max-width:560px){.localized-site .language-menu{inset-inline-end:-35px}.localized-site .header-actions{gap:4px}}
+.an-404-languages{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}

@@ -114,7 +114,7 @@ Pillar: `/features/privacy`.
 
 - Static rendering, crawlable text and links without requiring animation JavaScript; individual metadata, canonical URLs, title/description, Open Graph + Twitter metadata, unique article social cards, mobile typography and native image dimensions.
 - JSON-LD: SoftwareApplication without invented reviews, Organization, WebSite, WebPage, Article, BreadcrumbList, FAQPage where visible, CollectionPage.
-- Sitemap contains all 71 indexable public pages, plus separate robots and RSS discovery endpoints. Guide category filters and search are client-side, with all articles server-rendered.
+- Sitemap contains all 71 original English indexable public pages and 198 localized pages, plus separate robots and RSS discovery endpoints. Guide category filters and search are client-side, with all articles server-rendered.
 - Preserve older Couple Todo and Hourstory entry URLs with permanent redirects. Set real canonical domain before launching. Keep the old domains' redirects to the new canonical domain at DNS/hosting level if they are controlled by you; in-app store support/privacy URLs should be updated to the canonical routes.
 - No search schema for a nonexistent URL-based search; search/filter UI works on /blog.
 - Real app screenshots processed into WebP, locally hosted fonts, no remote font download, reduced-motion support, accessible buttons and native disclosure elements.
@@ -131,3 +131,7 @@ Pillar: `/features/privacy`.
 ## First-party analytics event contract
 
 See [ANALYTICS.md](ANALYTICS.md) for the implemented event contract, reports, storage, privacy and testing. No Google Analytics account is required. Store clicks indicate intent, not actual installs.
+
+## Multilingual SEO
+
+The first localization release adds 33 translated pages in each of six languages (198 localized pages total), preserving the 71 indexed English URLs. Each real translation gets a self-canonical, native-language title/description, correct document language and reciprocal hreflang entries in HTML and sitemap. Publish the updated sitemap and segment traffic, search queries and store clicks by language. Expand translated guide coverage based on organic search demand, rather than publishing English copies under localized URLs. See LOCALIZATION.md for coverage and native-language editorial review.

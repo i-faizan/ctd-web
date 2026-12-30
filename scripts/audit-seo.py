@@ -10,12 +10,22 @@ manifest = json.loads((root / ".next" / "prerender-manifest.json").read_text())
 routes = [r for r in manifest["routes"] if not r.startswith("/_") and (out / ("index.html" if r == "/" else r.lstrip("/")+".html")).exists()]
 errors = []
 titles = set()
+languages = {"en":"en","fr":"fr","es":"es","de":"de","zh":"zh-Hans","ar":"ar","ja":"ja"}
+localized_prefixes=set(languages)-{"en"}
+html_alternates = {}
+def route_path(url): return urlsplit(url).path.rstrip("/") or "/"
+def route_locale(route):
+    first=route.split("/")[1]
+    return (first, "/"+"/".join(route.split("/")[2:])) if first in localized_prefixes else ("en",route)
+def localized_route(locale,base): return base if locale=="en" else "/"+locale+("" if base=="/" else base)
 class Page(HTMLParser):
     def __init__(self):
         super().__init__(convert_charrefs=True)
-        self.h1=0;self.title="";self.in_title=False;self.canonical="";self.description="";self.og="";self.hrefs=[];self.json=[];self.in_json=False;self.script=""
+        self.h1=0;self.title="";self.in_title=False;self.canonical="";self.description="";self.og="";self.hrefs=[];self.json=[];self.in_json=False;self.script=""; self.lang=""; self.dir="ltr"; self.alternates={}
     def handle_starttag(self,tag,attrs):
         a=dict(attrs)
+        if tag=="html":self.lang=a.get("lang","");self.dir=a.get("dir","ltr")
+        if tag=="link" and a.get("rel")=="alternate" and a.get("hreflang"):self.alternates[a["hreflang"]]=a.get("href","")
         if tag=="h1":self.h1+=1
         if tag=="title":self.in_title=True
         if tag=="link" and a.get("rel")=="canonical":self.canonical=a.get("href","")
@@ -34,6 +44,14 @@ store_count=0
 for route in routes:
     file=out/("index.html" if route=="/" else route.lstrip("/")+".html")
     p=Page();p.feed(file.read_text())
+    locale,base=route_locale(route)
+    if p.lang!=languages[locale] or p.dir!=("rtl" if locale=="ar" else "ltr"):errors.append(f"{route}: incorrect html language/direction {p.lang}/{p.dir}")
+    expected={v:localized_route(k,base) for k,v in languages.items() if localized_route(k,base) in route_set}
+    if len(expected)>1:expected["x-default"]=base
+    else:expected={}
+    actual={k:route_path(v) for k,v in p.alternates.items()}
+    html_alternates[route]=actual
+    if actual!=expected:errors.append(f"{route}: incorrect or nonreciprocal hreflang {actual}")
     if p.h1!=1:errors.append(f"{route}: {p.h1} H1s")
     if not p.title or p.title in titles:errors.append(f"{route}: missing or duplicate title {p.title}")
     titles.add(p.title)
@@ -56,7 +74,13 @@ for route in routes:
 sitemap=ET.fromstring((out/"sitemap.xml.body").read_bytes())
 xmlpaths={urlsplit(v.text).path.rstrip("/") or "/" for v in sitemap.iter("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")}
 if xmlpaths!=route_set:errors.append(f"sitemap mismatch: {sorted(xmlpaths^route_set)}")
+for item in sitemap.findall("{http://www.sitemaps.org/schemas/sitemap/0.9}url"):
+    loc=item.find("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")
+    route=route_path(loc.text)
+    alternatives={e.attrib["hreflang"]:route_path(e.attrib["href"]) for e in item.findall("{http://www.w3.org/1999/xhtml}link") if e.attrib.get("rel")=="alternate"}
+    if alternatives!=html_alternates.get(route,{}):errors.append(f"{route}: sitemap hreflang differs from page")
+
 print(f"Audited {len(routes)} pages; {len(titles)} unique titles; {len(xmlpaths)} sitemap URLs; {store_count} store links.")
 for error in errors: print("FAIL:",error)
 if errors: raise SystemExit(1)
-print("PASS: one H1, canonical, title, description, social image, valid JSON-LD, local routes and tracked store links on all audited pages.")
+print("PASS: one H1, canonical, title, description, social image, valid JSON-LD, local routes, language/direction, reciprocal hreflang, and tracked store links on all audited pages.")

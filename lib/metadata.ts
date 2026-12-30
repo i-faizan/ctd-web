@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import { SITE_NAME, SITE_URL, siteDescription, STORE_URLS } from "./site";
+import { languageAlternates } from "./i18n/routes";
 
 export function meta(title: string, description: string, path: string, article?: {date: string; image?: string}): Metadata {
   const branded = title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`;
   const canonical = new URL(path, SITE_URL).toString();
   return {
-    title: {absolute: branded}, description, alternates: {canonical},
+    title: {absolute: branded}, description, alternates: {canonical, languages:languageAlternates(SITE_URL,path)},
     openGraph: {
       title: branded, description, url: canonical, siteName: SITE_NAME, locale:"en_US",
       type: article ? "article" : "website",

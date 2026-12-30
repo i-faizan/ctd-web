@@ -5,12 +5,16 @@ import { usePathname } from "next/navigation";
 import Image from "next/image";
 import { nav } from "@/lib/site";
 import { Brand, DownloadButton } from "./ui";
+import { LanguageSwitcher } from "./language-switcher";
+import { pathFor, type Locale } from "@/lib/i18n/routes";
 
-export function Header(){
+export type HeaderCopy={features:string;how:string;couples:string;pricing:string;guides:string;download:string;language:string;menuOpen:string;menuClose:string;navigation:string;themeLight:string;themeDark:string;home:string};
+export function Header({locale="en",copy}:{locale?:Locale;copy?:HeaderCopy}={}){
  const [open,setOpen]=useState(false);const pathname=usePathname();
- return <header className="site-header"><div className="container header-inner"><Brand/><nav className="desktop-nav" aria-label="Main navigation">{nav.map(n=><Link key={n.href} href={n.href} aria-current={pathname.startsWith(n.href)?"page":undefined}>{n.label}</Link>)}</nav><div className="header-actions"><ThemeToggle/><DownloadButton placement="header">Get the app</DownloadButton><button className="menu-toggle" data-analytics-label="mobile menu toggle" aria-label={open?"Close navigation":"Open navigation"} aria-expanded={open} onClick={()=>setOpen(!open)}>{open?"×":"☰"}</button></div></div>{open&&<nav className="mobile-nav" aria-label="Mobile navigation">{nav.map(n=><Link key={n.href} href={n.href} onClick={()=>setOpen(false)}>{n.label}</Link>)}<Link href="/download" onClick={()=>setOpen(false)} data-analytics="download_cta_click" data-placement="mobile_nav">Download Memvey ↗</Link></nav>}</header>;
+ const links=nav.map((n,i)=>({href:pathFor(locale,n.href),label:copy?[copy.features,copy.how,copy.couples,copy.pricing,copy.guides][i]:n.label}));
+ return <header className="site-header"><div className="container header-inner"><Brand href={pathFor(locale,"/")} label={copy?.home}/><nav className="desktop-nav" aria-label={copy?.navigation||"Main navigation"}>{links.map(n=><Link key={n.href} href={n.href} aria-current={pathname.startsWith(n.href)?"page":undefined}>{n.label}</Link>)}</nav><div className="header-actions"><LanguageSwitcher locale={locale} label={copy?.language}/><ThemeToggle light={copy?.themeLight} darkLabel={copy?.themeDark}/><DownloadButton href={pathFor(locale,"/download")} placement="header">{copy?.download||"Get the app"}</DownloadButton><button className="menu-toggle" data-analytics-label="mobile menu toggle" aria-label={open?(copy?.menuClose||"Close navigation"):(copy?.menuOpen||"Open navigation")} aria-expanded={open} onClick={()=>setOpen(!open)}>{open?"×":"☰"}</button></div></div>{open&&<nav className="mobile-nav" aria-label={copy?.navigation||"Mobile navigation"}>{links.map(n=><Link key={n.href} href={n.href} onClick={()=>setOpen(false)}>{n.label}</Link>)}<Link href={pathFor(locale,"/download")} onClick={()=>setOpen(false)} data-analytics="download_cta_click" data-placement="mobile_nav">{copy?.download||"Download Memvey"} ↗</Link></nav>}</header>;
 }
-function ThemeToggle(){
+function ThemeToggle({light="Switch to light theme",darkLabel="Switch to dark theme"}:{light?:string;darkLabel?:string}){
  const [dark,setDark]=useState(false);
  useEffect(()=>{
    let saved:string|null=null;try{saved=localStorage.getItem("memvey-theme");}catch{}const initial=saved==="dark"||(!saved&&matchMedia("(prefers-color-scheme: dark)").matches);
@@ -19,7 +23,7 @@ function ThemeToggle(){
    setDark(initial);
  },[]);
  function toggle(){const value=!dark;setDark(value);document.documentElement.dataset.theme=value?"dark":"light";try{localStorage.setItem("memvey-theme",value?"dark":"light");}catch{}}
- return <button className="theme-toggle" data-analytics-label="theme toggle" onClick={toggle} aria-label={dark?"Switch to light theme":"Switch to dark theme"} title={dark?"Light theme":"Dark theme"}>{dark?"☀":"☾"}</button>;
+ return <button className="theme-toggle" data-analytics-label="theme toggle" onClick={toggle} aria-label={dark?light:darkLabel} title={dark?light:darkLabel}>{dark?"☀":"☾"}</button>;
 }
 
 const initialTasks=[{id:1,name:"Pick up groceries",time:"Today, 6 PM",owner:"A",done:false},{id:2,name:"Book Friday dinner",time:"Tomorrow",owner:"S",done:false},{id:3,name:"Water the plants",time:"Done by Sara",owner:"S",done:true}];

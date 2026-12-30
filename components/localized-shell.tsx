@@ -1,0 +1,11 @@
+import Link from "next/link";
+import {Header} from "./interactive";
+import {Brand,StoreButtons} from "./ui";
+import {Analytics,CookieSettings} from "./analytics";
+import {localeInfo,pathFor,type TranslatedLocale} from "@/lib/i18n/routes";
+import type {Dictionary} from "@/lib/i18n/dictionaries";
+export function LocalizedShell({locale,copy:d,children}:{locale:TranslatedLocale;copy:Dictionary;children:React.ReactNode}){
+ const p=(path:string)=>pathFor(locale,path);
+ const header={features:d.features,how:d.how,couples:d.couples,pricing:d.pricing,guides:d.guides,download:d.download,language:d.language,menuOpen:d.menuOpen,menuClose:d.menuClose,navigation:d.navigation,themeLight:d.themeLight,themeDark:d.themeDark,home:d.home};
+ return <html lang={localeInfo[locale].lang} dir={localeInfo[locale].dir} suppressHydrationWarning><body className="localized-site"><a href="#main" className="skip-link">{d.skip}</a><Header locale={locale} copy={header}/><main id="main">{children}</main><footer className="site-footer"><div className="container footer-grid"><div className="footer-brand"><Brand href={p("/")} label={d.home}/><p>{d.tagline}<br/>{d.homeKicker}</p><StoreButtons campaign={locale+"-footer"} placement="footer" appleLabel={d.appleLabel} googleLabel={d.googleLabel}/></div><div><strong>{d.product}</strong><Link href={p("/features/shared-journal")}>{d["f.shared-journal.title"]}</Link><Link href={p("/features/shared-todo-list")}>{d["f.shared-todo-list.title"]}</Link><Link href={p("/features/long-distance-sync")}>{d["f.long-distance-sync.title"]}</Link><Link href={p("/pricing")}>{d.pricing}</Link></div><div><strong>{d.explore}</strong><Link href={p("/how-it-works")}>{d.how}</Link><Link href={p("/use-cases")}>{d.couples}</Link><Link href={p("/blog")}>{d.guides}</Link><Link href={p("/about")}>{d.about}</Link></div><div><strong>{d.legal}</strong><Link href={p("/support")}>{d.support}</Link><Link href="/privacy" hrefLang="en">{d.privacyPolicy}</Link><Link href="/terms" hrefLang="en">{d.terms}</Link><Link href={p("/delete-account")}>{d.delete}</Link><CookieSettings enable={d.enable} disable={d.disable}/></div></div><div className="container footer-bottom"><span>© {new Date().getFullYear()} Memvey. {d.copyright}</span><span>{d.privateSpace}</span></div></footer><Analytics/></body></html>;
+}

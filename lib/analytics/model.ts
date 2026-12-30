@@ -1,3 +1,4 @@
+import { hasTranslation, splitLocale } from "../i18n/routes.ts";
 export const RETENTION_DAYS = 90;
 export const MAX_EVENTS = 50_000;
 export const MAX_BATCH = 40;
@@ -18,6 +19,8 @@ const PATH = /^(?:\/|\/(?:features|use-cases|blog)(?:\/[a-z0-9-]{1,120})?|\/(?:a
 export function publicPath(path: unknown): string | undefined {
   if (typeof path !== "string") return;
   const clean = path.replace(/\/$/, "") || "/";
+  const {locale,path:base}=splitLocale(clean);
+  if(locale!=="en" && hasTranslation(base) && PATH.test(base))return clean;
   if (PATH.test(clean)) return clean;
 }
 export function safeLabel(value: unknown, max = 80): string | undefined {

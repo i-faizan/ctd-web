@@ -67,3 +67,7 @@ npm start
 ```
 
 Test /analytics login, invalid credentials, anonymous API 401, navigation between public pages, click/scroll/active metrics, launch store links, opt-out, refresh, delete confirmation and sign-out. Test both mobile and desktop, and the actual Vercel integration separately before deployment.
+
+## Multilingual reporting
+
+The Acquisition section includes landing language (sessions), page views by language and store clicks by language. Journey details show the landing language. Localized URL prefixes are recorded as part of the existing public path, and language-switch clicks are tracked with the same action pipeline. Language changes that cross root layouts reload the document and start a new anonymous session. No browser fingerprint or persistent identifier is added.
