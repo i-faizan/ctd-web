@@ -16,7 +16,7 @@ Visit http://localhost:3000. Existing local node_modules are present in the prep
 ### Deployment settings
 
 - The confirmed canonical domain is `https://coupletodo.com`, configured directly in `lib/site.ts`. No site URL environment variable is required; older `NEXT_PUBLIC_SITE_URL` values are ignored.
-- First-party analytics is built in; see **ANALYTICS.md** for local storage, Vercel Redis integration and admin access. No manually configured analytics environment variables or Google Analytics account are required.
+- First-party analytics is built in; see **ANALYTICS.md** for shared Firebase Firestore storage and admin access. No manually configured analytics environment variables or Google Analytics account are required.
 - The exact Apple and Google store URLs requested are built-in defaults. Optional env overrides are shown in .env.example. URLSearchParams sets the UTM parameters without losing existing query values.
 - Keep `coupletodo.com` as the primary domain and redirect any other owned legacy domains to it at your hosting provider. Existing site path redirects are in next.config.ts.
 - The public app-ads.txt from the original site was preserved, not assigned to a new advertising account. Confirm whether it remains needed for the merged app before removing it.
@@ -49,7 +49,7 @@ Product features and use cases live in `lib/product.ts`. Store links, site name,
 
 ## Launch checklist
 
-- Confirm domain; connect persistent analytics storage on Vercel; change the requested weak admin password before production; exercise SPA navigation, collection and deletion using the private dashboard.
+- Confirm domain; publish the shared Firestore security rules; rotate the weak initial Firebase admin password before production; exercise SPA navigation, collection and deletion using the private dashboard.
 - Check native App Store and Play Store destinations on both devices.
 - Review legal copy: it was adapted from the app's existing legal screens, with the actual optional foreground location behavior and first-party website analytics added. The mobile app policy source still said no location data; update it to match actual shipping behavior if the location feature ships. Have the owner review final legal text and applicable requirements before public deployment.
 - Verify layout/keyboard interaction on mobile and desktop, and performance via real-user metrics/Lighthouse. Static build and link/metadata checks are not a substitute for visual browser and analytics tests.

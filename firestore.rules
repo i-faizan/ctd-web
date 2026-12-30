@@ -1,0 +1,117 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function admin() {
+      return request.auth != null
+        && request.auth.token.email == 'support@memvey.com'
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'password';
+    }
+    function guest() {
+      return request.auth != null
+        && request.auth.token.firebase.sign_in_provider == 'anonymous';
+    }
+    function uuid(s) {
+      return s is string && s.matches('^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$');
+    }
+    function text(e,k,n) {
+      let v = e.get(k, '');
+      return v is string && v.size() <= n && v.matches('^[a-zA-Z0-9 ._:-]*$');
+    }
+    // Two distinct namespaces; each validates its own public URL catalog.
+    function tcPath(p) {
+      return p is string && p.matches('^/(en|es|fr|de|pt|hi|ar)(/(blog|about|author|contact|editorial-guidelines|sitemap|privacy|terms)|/blog/(couple-app-long-distance-relationships|couple-app-different-shifts|couple-app-frequent-travel|couple-app-military-deployment|couple-app-new-relationships|couple-app-married-couples|support-partner-during-exams|relationship-time-capsule|support-partner-starting-new-job|listen-after-hard-day|quiet-time-living-together|relationship-when-caring-for-family|when-couple-plans-change|reconnect-after-long-separation))?$');
+    }
+    function ctdPath(p) {
+      return p is string && (p.matches('^/$|^/(features|how-it-works|use-cases|pricing|blog|about|download|support|delete-account|privacy|terms|features/(shared-journal|shared-todo-list|grocery-list|chore-tracker|date-planner|long-distance-sync|private-chat|memories|privacy|personalization|location-sharing)|use-cases/(long-distance|living-together|busy-couples|newlyweds|different-shifts|travel-work|military-deployment|new-relationship|married-busy)|blog/(5-daily-rituals-for-couples-apart|best-couple-apps|best-shared-grocery-list-apps|best-shared-todo-list-apps|communicate-household-responsibilities|couple-app-privacy-checklist|couple-app-vs-shared-notes|couple-chore-chart-guide|couple-communication-guide|couple-finance-management|couple-habits-guide|couple-location-sharing-boundaries|couples-journal-guide|couples-journal-prompts|daily-couple-check-in|date-night-planning-guide|grocery-shopping-as-couple|how-to-split-chores-fairly|introducing-memvey|long-distance-date-ideas|long-distance-relationship-apps|long-distance-time-zone-tips|making-long-distance-feel-close|meal-planning-for-couples|mental-load-in-relationships|moving-in-together-checklist|newlywed-organization-guide|photo-diary-for-couples|private-couples-journal|reduce-chore-arguments|relationship-memory-book|save-money-groceries-couple|shared-household-management-guide|shared-todo-list-template|stop-nagging-partner|teamwork-in-relationships|the-lost-art-of-the-small-moment|todoist-vs-memvey|why-generic-task-apps-fail-couples))$') || p.matches('^/(fr|es|de|zh|ar|ja)(/(features|how-it-works|use-cases|pricing|blog|about|download|support|delete-account|features/(shared-journal|shared-todo-list|grocery-list|chore-tracker|date-planner|long-distance-sync|private-chat|memories|privacy|personalization|location-sharing)|use-cases/(long-distance|living-together|busy-couples|newlyweds|different-shifts|travel-work|military-deployment|new-relationship|married-busy)|blog/(best-couple-apps|making-long-distance-feel-close|how-to-split-chores-fairly)))?$'));
+    }
+    function publicPath(p, site) {
+      return site == 'ctd' ? ctdPath(p) : tcPath(p);
+    }
+    function destinationPath(p, site) {
+      return publicPath(p, site)
+        || (p is string && p.matches(site == 'ctd'
+            ? '^(/|/(fr|es|de|zh|ar|ja))#(features|how-it-works|download|main)$'
+            : '^/(en|es|fr|de|pt|hi|ar)#(features|how-it-works|download|main)$'));
+    }
+    function validEvent(e, b, site) {
+      return e is map
+        && e.keys().hasAll(['id','session','page','at','path','type','active','visible','elapsed','scroll'])
+        && e.keys().hasOnly(['id','session','page','at','path','type','active','visible','elapsed','scroll','source','medium','campaign','referrer','device','browser','os','country','label','placement','destination','platform','state'])
+        && uuid(e.id) && uuid(e.page) && e.session == b.session
+        && publicPath(e.path, site)
+        && e.type in ['page_view','page_progress','page_exit','scroll','click','store_click','form_submit','visibility']
+        && e.at is int && e.at >= b.firstAt && e.at <= b.at
+        && e.elapsed is int && e.elapsed >= 0 && e.elapsed <= 86400000
+        && e.visible is int && e.visible >= 0 && e.visible <= e.elapsed
+        && e.active is int && e.active >= 0 && e.active <= e.visible
+        && e.scroll is int && e.scroll >= 0 && e.scroll <= 100
+        && (e.type == 'page_view' ? acquisition(e) :
+            (e.type in ['click','store_click','form_submit'] ? interaction(e, site) : basic(e)));
+    }
+    function acquisition(e) {
+      return e.keys().hasOnly(['id','session','page','at','path','type','active','visible','elapsed','scroll','source','medium','campaign','referrer','device','browser','os','country'])
+        && (text(e,'source',80) || e.source == 'Direct / unknown')
+        && text(e,'medium',80) && text(e,'campaign',80)
+        && text(e,'referrer',120) && text(e,'browser',24) && text(e,'os',24)
+        && text(e,'country',2)
+        && (!('device' in e) || e.device in ['desktop','mobile','tablet']);
+    }
+    function interaction(e, site) {
+      return e.keys().hasOnly(['id','session','page','at','path','type','active','visible','elapsed','scroll','label','placement','destination','platform'])
+        && text(e,'label',80) && text(e,'placement',80)
+        && (!('destination' in e) || destinationPath(e.destination, site) || text(e,'destination',120))
+        && (!('platform' in e) || e.platform in ['ios','android'])
+        && (e.type != 'store_click' || 'platform' in e);
+    }
+    function basic(e) {
+      return e.keys().hasOnly(['id','session','page','at','path','type','active','visible','elapsed','scroll','state'])
+        && (!('state' in e) || (e.type == 'visibility' && e.state in ['visible','hidden']));
+    }
+    function afterClear(firstAt, controls) {
+      let markerPath = /databases/$(database)/documents/$(controls)/retention;
+      return !exists(markerPath) || firstAt > get(markerPath).data.deletedBefore;
+    }
+    function validBatch(b, id, site, controls) {
+      return b.keys().hasAll(['owner','session','at','firstAt','receivedAt','events'])
+        && b.keys().hasOnly(['owner','session','at','firstAt','receivedAt','events'])
+        && b.owner == request.auth.uid && uuid(b.session)
+        && b.receivedAt == request.time
+        && b.at is int && b.firstAt is int && b.firstAt <= b.at
+        && b.firstAt >= request.time.toMillis() - 86400000
+        && b.at <= request.time.toMillis() + 60000
+        && b.events is list && b.events.size() == 1
+        && id.matches('^' + request.auth.uid + '_[a-fA-F0-9-]{36}$')
+        && afterClear(b.firstAt, controls) && validEvent(b.events[0],b,site) && b.firstAt == b.at && b.at == b.events[0].at && id == b.owner + "_" + b.events[0].id;
+    }
+    match /site_analytics_batches_v1/{id} {
+      allow create: if guest() && validBatch(request.resource.data,id,'tc','site_analytics_control_v1');
+      allow read, delete: if admin();
+      allow update: if false;
+    }
+    match /site_analytics_control_v1/retention {
+      allow read: if admin();
+      allow create, update: if admin()
+        && request.resource.data.keys().hasOnly(['deletedBefore'])
+        && request.resource.data.deletedBefore is int
+        && request.resource.data.deletedBefore <= request.time.toMillis() + 60000
+        && (resource == null || request.resource.data.deletedBefore >= resource.data.deletedBefore);
+    }
+    match /ctd_web_analytics_batches_v1/{id} {
+      allow create: if guest() && validBatch(request.resource.data,id,'ctd','ctd_web_analytics_control_v1');
+      allow read, delete: if admin();
+      allow update: if false;
+    }
+    match /ctd_web_analytics_control_v1/retention {
+      allow read: if admin();
+      allow create, update: if admin()
+        && request.resource.data.keys().hasOnly(['deletedBefore'])
+        && request.resource.data.deletedBefore is int
+        && request.resource.data.deletedBefore <= request.time.toMillis() + 60000
+        && (resource == null || request.resource.data.deletedBefore >= resource.data.deletedBefore);
+    }
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -10,7 +10,8 @@
     "test": "node --experimental-strip-types --test scripts/*.test.ts",
     "typecheck": "tsc --noEmit --incremental false",
     "og": "node scripts/generate-og.mjs",
-    "audit:seo": "python3 scripts/audit-seo.py"
+    "audit:seo": "python3 scripts/audit-seo.py",
+    "test:analytics:rules": "node scripts/test-analytics-rules.mjs"
   },
   "dependencies": {
     "framer-motion": "^12.38.0",
