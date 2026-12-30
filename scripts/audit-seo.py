@@ -9,6 +9,11 @@ out = root / ".next" / "server" / "app"
 manifest = json.loads((root / ".next" / "prerender-manifest.json").read_text())
 routes = [r for r in manifest["routes"] if not r.startswith("/_") and (out / ("index.html" if r == "/" else r.lstrip("/")+".html")).exists()]
 errors = []
+expected_origin = "https://coupletodo.com"
+def check_origin(url, context):
+    parsed = urlsplit(url)
+    if f"{parsed.scheme}://{parsed.netloc}" != expected_origin:
+        errors.append(f"{context}: incorrect canonical origin {url}")
 titles = set()
 languages = {"en":"en","fr":"fr","es":"es","de":"de","zh":"zh-Hans","ar":"ar","ja":"ja"}
 localized_prefixes=set(languages)-{"en"}
@@ -51,12 +56,15 @@ for route in routes:
     else:expected={}
     actual={k:route_path(v) for k,v in p.alternates.items()}
     html_alternates[route]=actual
+    for url in p.alternates.values():check_origin(url, f"{route} hreflang")
     if actual!=expected:errors.append(f"{route}: incorrect or nonreciprocal hreflang {actual}")
     if p.h1!=1:errors.append(f"{route}: {p.h1} H1s")
     if not p.title or p.title in titles:errors.append(f"{route}: missing or duplicate title {p.title}")
     titles.add(p.title)
+    check_origin(p.canonical, route)
     if urlsplit(p.canonical).path.rstrip("/")!=route.rstrip("/"):errors.append(f"{route}: incorrect canonical {p.canonical}")
     if not p.description:errors.append(f"{route}: missing description")
+    check_origin(p.og, f"{route} Open Graph image")
     if not p.og or not (root/"public"/urlsplit(p.og).path.lstrip("/")).is_file():errors.append(f"{route}: missing social image {p.og}")
     for script in p.json:
         try:json.loads(script)
@@ -77,10 +85,18 @@ if xmlpaths!=route_set:errors.append(f"sitemap mismatch: {sorted(xmlpaths^route_
 for item in sitemap.findall("{http://www.sitemaps.org/schemas/sitemap/0.9}url"):
     loc=item.find("{http://www.sitemaps.org/schemas/sitemap/0.9}loc")
     route=route_path(loc.text)
+    check_origin(loc.text, f"{route} sitemap")
+    for e in item.findall("{http://www.w3.org/1999/xhtml}link"):
+        if e.attrib.get("rel")=="alternate":check_origin(e.attrib["href"], f"{route} sitemap hreflang")
     alternatives={e.attrib["hreflang"]:route_path(e.attrib["href"]) for e in item.findall("{http://www.w3.org/1999/xhtml}link") if e.attrib.get("rel")=="alternate"}
     if alternatives!=html_alternates.get(route,{}):errors.append(f"{route}: sitemap hreflang differs from page")
 
+robots=(out/"robots.txt.body").read_text()
+if f"Sitemap: {expected_origin}/sitemap.xml" not in robots:errors.append("robots.txt sitemap origin mismatch")
+rss=ET.fromstring((out/"blog/rss.xml.body").read_bytes())
+for link in rss.findall(".//link")+rss.findall(".//guid"):
+    if link.text:check_origin(link.text,"RSS")
 print(f"Audited {len(routes)} pages; {len(titles)} unique titles; {len(xmlpaths)} sitemap URLs; {store_count} store links.")
 for error in errors: print("FAIL:",error)
 if errors: raise SystemExit(1)
-print("PASS: one H1, canonical, title, description, social image, valid JSON-LD, local routes, language/direction, reciprocal hreflang, and tracked store links on all audited pages.")
+print("PASS: canonical origin, sitemap and RSS domain, one H1, canonical, title, description, social image, valid JSON-LD, local routes, language/direction, reciprocal hreflang, and tracked store links on all audited pages.")

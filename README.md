@@ -15,10 +15,10 @@ Visit http://localhost:3000. Existing local node_modules are present in the prep
 
 ### Deployment settings
 
-- Set `NEXT_PUBLIC_SITE_URL` to the **confirmed** final canonical domain before building. The existing Memvey web config used `https://hourstory.app`; this is the fallback, not a claim about domain ownership or a newly registered URL.
+- The confirmed canonical domain is `https://coupletodo.com`, configured directly in `lib/site.ts`. No site URL environment variable is required; older `NEXT_PUBLIC_SITE_URL` values are ignored.
 - First-party analytics is built in; see **ANALYTICS.md** for local storage, Vercel Redis integration and admin access. No manually configured analytics environment variables or Google Analytics account are required.
 - The exact Apple and Google store URLs requested are built-in defaults. Optional env overrides are shown in .env.example. URLSearchParams sets the UTM parameters without losing existing query values.
-- Set the final domain's redirects for old Couple Todo and Hourstory domains at your hosting provider. Existing site path redirects are in next.config.ts.
+- Keep `coupletodo.com` as the primary domain and redirect any other owned legacy domains to it at your hosting provider. Existing site path redirects are in next.config.ts.
 - The public app-ads.txt from the original site was preserved, not assigned to a new advertising account. Confirm whether it remains needed for the merged app before removing it.
 
 ```sh

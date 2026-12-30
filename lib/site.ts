@@ -1,5 +1,5 @@
 export const SITE_NAME = "Memvey";
-export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "https://hourstory.app").replace(/\/+$/, "");
+export const SITE_URL = "https://coupletodo.com";
 export const SUPPORT_EMAIL = "support@fyizan.com";
 export const STORE_URLS = {
   apple: process.env.NEXT_PUBLIC_APP_STORE_URL || "https://apps.apple.com/us/app/memvey-couples-journal-todo/id6787663620",

@@ -115,14 +115,14 @@ Pillar: `/features/privacy`.
 - Static rendering, crawlable text and links without requiring animation JavaScript; individual metadata, canonical URLs, title/description, Open Graph + Twitter metadata, unique article social cards, mobile typography and native image dimensions.
 - JSON-LD: SoftwareApplication without invented reviews, Organization, WebSite, WebPage, Article, BreadcrumbList, FAQPage where visible, CollectionPage.
 - Sitemap contains all 71 original English indexable public pages and 198 localized pages, plus separate robots and RSS discovery endpoints. Guide category filters and search are client-side, with all articles server-rendered.
-- Preserve older Couple Todo and Hourstory entry URLs with permanent redirects. Set real canonical domain before launching. Keep the old domains' redirects to the new canonical domain at DNS/hosting level if they are controlled by you; in-app store support/privacy URLs should be updated to the canonical routes.
+- Preserve older Couple Todo and Hourstory entry URLs with permanent redirects. The canonical domain is https://coupletodo.com. Redirect any other owned legacy domains to it at hosting level; in-app store support/privacy URLs should be updated to the canonical routes.
 - No search schema for a nonexistent URL-based search; search/filter UI works on /blog.
 - Real app screenshots processed into WebP, locally hosted fonts, no remote font download, reduced-motion support, accessible buttons and native disclosure elements.
 - Content uses concise, original practical guides (not keyword-stuffed filler, invented market rankings, or fabricated tests). Prioritize deeper editorial expansion for the top 5 search queries after collecting impressions; don't publish claims about competitor pricing or features without checking official listings.
 
 ## Launch and measurement
 
-1. Confirm production domain and connect the persistent analytics store; build.
+1. Use the confirmed production domain https://coupletodo.com and connect the persistent analytics store; build.
 2. Verify every store link and mobile redirect on real devices. Validate canonical sitemap, structured data via Search Console and Rich Results Test; no fabricated aggregate rating. Submit sitemap and request indexing of homepage, journal, tasks, and long-distance pillars.
 3. Check Search Console weekly: impressions, clicks, non-brand queries, indexed pages, canonical selections, mobile CWV. Update titles/descriptions where CTR is weak. Track query overlap so competing pages clarify distinct intents.
 4. Use /analytics to track landing pages, referral domains, navigation paths, scroll depth, engagement time, download CTA clicks and store clicks. Confirm actual installs through the platform stores separately.
