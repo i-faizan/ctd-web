@@ -1,107 +1,101 @@
-import { mkdir, readFile, writeFile, rename } from "node:fs/promises";
-import { join } from "node:path";
-import { randomUUID } from "node:crypto";
-import type { AnalyticsEvent } from "./model.ts";
-import { DAY, RETENTION_DAYS, MAX_EVENTS } from "./model.ts";
+import { CONTROL_COLLECTION, EVENTS_COLLECTION } from "./firebase-config.ts";
+import { commit, decodeFields, documentName, encode, encodeFields, FirebaseError, getDocument, runQuery, tokenUid, type Document } from "./firebase.ts";
+import { DAY, MAX_EVENTS, RETENTION_DAYS, type AnalyticsEvent, validateEvent } from "./model.ts";
 
-const PREFIX = "memvey:analytics:v1:";
-const EVENTS = PREFIX + "events";
-const DELETED_BEFORE = PREFIX + "deleted-before";
-const DATA = join(process.cwd(), ".analytics-data");
-const FILE = join(DATA,"store.json");
-const url = () => process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL;
-const token = () => process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN;
-function mode() {
-  if (url() && token()) return "redis";
-  if (process.env.VERCEL || url() || token()) throw new Error("Connect Upstash Redis to this Vercel project.");
-  return "local";
+const MAX_REPORT_BATCHES = 4000;
+const DELETE_PAGE = 200;
+const MAX_DELETE_PAGES = 10;
+const controlId = "retention";
+const field=(name:string,op:string,value:unknown)=>({fieldFilter:{field:{fieldPath:name},op,value:encode(value)}});
+const order=(direction="DESCENDING")=>[{field:{fieldPath:"at"},direction}];
+async function marker(token:string):Promise<number> {
+  try {const doc=await getDocument(token,CONTROL_COLLECTION,controlId);const n=decodeFields(doc.fields).deletedBefore;return typeof n==="number"?n:0;}
+  catch(e){if(e instanceof FirebaseError&&e.status===404)return 0;throw e;}
 }
-export function storageMode() {return mode();}
-async function command<T>(...args: (string | number)[]): Promise<T> {
-  const response = await fetch(url()!, {method:"POST",headers:{Authorization:"Bearer "+token(),"Content-Type":"application/json"},body:JSON.stringify(args),cache:"no-store",signal:AbortSignal.timeout(10_000)});
-  if(!response.ok)throw new Error("Analytics database unavailable.");
-  const data = await response.json() as {result:T;error?:string};
-  if(data.error)throw new Error("Analytics database command failed.");
-  return data.result;
-}
-type Local = {events:AnalyticsEvent[]; values:Record<string,{value:string;expires:number}>};
-let lock:Promise<unknown> = Promise.resolve();
-async function local<T>(fn:(data:Local)=>T, write=true):Promise<T>{
-  const task = lock.then(async()=>{
-    let data:Local={events:[],values:{}};
-    try{data=JSON.parse(await readFile(FILE,"utf8")) as Local;}catch(error){if((error as NodeJS.ErrnoException).code!=="ENOENT")throw error;}
-    const now=Date.now();data.events=data.events.filter(e=>e.at>=now-RETENTION_DAYS*DAY);
-    for(const key of Object.keys(data.values))if(data.values[key].expires<=now)delete data.values[key];
-    const result=fn(data);
-    if(write){await mkdir(DATA,{recursive:true,mode:0o700});const tmp=join(DATA,randomUUID()+".tmp");await writeFile(tmp,JSON.stringify(data),{mode:0o600});await rename(tmp,FILE);}
-    return result;
-  });
-  lock=task.catch(()=>{});return task;
-}
-const ADD = `
-local n = redis.call('INCR', KEYS[2])
-if n == 1 then redis.call('EXPIRE',KEYS[2],60) end
-if n > 120 then return 0 end
-local global = redis.call('INCR',KEYS[3])
-if global == 1 then redis.call('EXPIRE',KEYS[3],60) end
-if global > 600 then return 0 end
-local deleted=tonumber(redis.call('GET',KEYS[4]) or '0')
-for i=3,#ARGV,2 do if tonumber(ARGV[i])>deleted then redis.call('ZADD',KEYS[1],'NX',ARGV[i],ARGV[i+1]) end end
-redis.call('ZREMRANGEBYSCORE',KEYS[1],'-inf',ARGV[1])
-local count=redis.call('ZCARD',KEYS[1])
-if count>tonumber(ARGV[2]) then redis.call('ZREMRANGEBYRANK',KEYS[1],0,count-tonumber(ARGV[2])-1) end
-redis.call('EXPIRE',KEYS[1],7776000)
-return 1`;
-export async function appendEvents(events:AnalyticsEvent[]):Promise<boolean>{
-  if(!events.length)return true;
-  const now=Date.now(), cutoff=now-RETENTION_DAYS*DAY, session=events[0].session;
-  const sessionKey=PREFIX+"rate:session:"+session, globalKey=PREFIX+"rate:global";
-  if(mode()==="redis"){
-    const args=events.flatMap(e=>[e.at,JSON.stringify(e)]);
-    return (await command<number>("EVAL",ADD,4,EVENTS,sessionKey,globalKey,DELETED_BEFORE,cutoff,MAX_EVENTS,...args))===1;
+export async function appendEvents(token:string, events:AnalyticsEvent[]) {
+  if(!events.length)return;
+  const uid=tokenUid(token);if(!uid)throw new FirebaseError(401,"INVALID_VISITOR_TOKEN");
+  // One event per document keeps every individual rule evaluation below the
+  // Firestore expression limit. An HTTP batch submits up to ten independent writes.
+  const writes=events.map(event=>({
+    update:{name:documentName(EVENTS_COLLECTION,uid+"_"+event.id),fields:encodeFields({owner:uid,session:event.session,at:event.at,firstAt:event.at,events:[event]})},
+    updateTransforms:[{fieldPath:"receivedAt",setToServerValue:"REQUEST_TIME"}],
+    currentDocument:{exists:false},
+  }));
+  try{await commit(token,writes);return;}
+  catch(e){
+    if(!(e instanceof FirebaseError)||![400,403,409].includes(e.status))throw e;
+    // Retried IDs and events arriving after a clear can make an atomic
+    // commit fail. Retry the individual writes so fresh events still survive.
+    if(writes.length===1){
+      if(e.status===409||e.code==="ALREADY_EXISTS")return;
+      throw e;
+    }
   }
-  return local(data=>{
-    const increment=(key:string)=>{const previous=data.values[key];const value=Number(previous?.value||0)+1;data.values[key]={value:String(value),expires:previous?.expires||now+60_000};return value;};
-    if(increment(sessionKey)>120||increment(globalKey)>600)return false;
-    const ids=new Set(data.events.map(e=>e.id));
-    const deleted=Number(data.values[DELETED_BEFORE]?.value||0);
-    for(const event of events)if(event.at>deleted&&!ids.has(event.id)){data.events.push(event);ids.add(event.id);}
-    data.events.sort((a,b)=>a.at-b.at);data.events=data.events.slice(-MAX_EVENTS);return true;
-  });
-}
-export async function readEvents(since:number):Promise<{events:AnalyticsEvent[];capped:boolean}>{
-  const lower=Math.max(since,Date.now()-RETENTION_DAYS*DAY);
-  if(mode()==="local")return local(data=>({events:data.events.filter(e=>e.at>=lower),capped:data.events.length>=MAX_EVENTS}),false);
-  // Read in pages to avoid per-request response limits. New events are deduplicated by ID.
-  await command("ZREMRANGEBYSCORE",EVENTS,"-inf",Date.now()-RETENTION_DAYS*DAY);
-  const result:AnalyticsEvent[]=[];const ids=new Set<string>();
-  for(let offset=0;offset<MAX_EVENTS;offset+=2000){
-    const rows=await command<string[]>("ZRANGEBYSCORE",EVENTS,lower,"+inf","LIMIT",offset,2000);
-    for(const row of rows){try{const e=JSON.parse(row) as AnalyticsEvent;if(!ids.has(e.id)){result.push(e);ids.add(e.id);}}catch{}}
-    if(rows.length<2000)break;
+  const results=await Promise.allSettled(writes.map(write=>commit(token,[write])));
+  let accepted=0,denied=0;
+  for(const result of results){
+    if(result.status==="fulfilled"){accepted++;continue;}
+    const error=result.reason;
+    if(error instanceof FirebaseError){
+      if(error.status===409||error.code==="ALREADY_EXISTS"){accepted++;continue;}
+      if(error.status===403){denied++;continue;}
+    }
+    throw error;
   }
-  const count=await command<number>("ZCARD",EVENTS);
-  return {events:result,capped:count>=MAX_EVENTS};
+  if(!accepted&&denied)throw new FirebaseError(403,"PERMISSION_DENIED");
+
 }
-export async function clearEvents(){
-  const now=Date.now();
-  if(mode()==="redis"){await command("EVAL","redis.call('DEL',KEYS[1]); redis.call('SET',KEYS[2],ARGV[1],'EX',172800); return 1",2,EVENTS,DELETED_BEFORE,now);return;}
-  await local(data=>{data.events=[];data.values[DELETED_BEFORE]={value:String(now),expires:now+2*DAY};});
+function decodeEvents(docs:Document[],since:number,now:number,deletedBefore:number) {
+  const unique=new Map<string,AnalyticsEvent>();
+  for(const doc of docs){
+    const record=decodeFields(doc.fields);
+    if(typeof record.receivedAt==="number"&&record.receivedAt<=deletedBefore)continue;
+    const values=record.events;
+    if(!Array.isArray(values))continue;
+    for(const value of values){
+      if(!value||typeof value!=="object")continue;
+      const raw=value as Record<string,unknown>, at=raw.at;
+      if(typeof at!=="number"||at<since||at>now+60_000)continue;
+      const check=validateEvent(raw,at,typeof raw.country==="string"?raw.country:undefined);
+      if(check)unique.set(check.id,check);
+    }
+  }
+  return [...unique.values()].sort((a,b)=>a.at-b.at);
 }
-export async function putValue(key:string,value:string,seconds:number){
-  if(mode()==="redis"){await command("SET",PREFIX+key,value,"EX",seconds);return;}
-  await local(data=>{data.values[PREFIX+key]={value,expires:Date.now()+seconds*1000};});
+export async function readEvents(token:string,since:number,session?:string) {
+  const now=Date.now(),deletedBefore=await marker(token);
+  const lower=Math.max(since,now-RETENTION_DAYS*DAY,deletedBefore+1);
+  // Session details use a single-field query, avoiding a composite index.
+  const docs=await runQuery(token,{
+    from:[{collectionId:EVENTS_COLLECTION}],
+    where:session?field("session","EQUAL",session):field("at","GREATER_THAN_OR_EQUAL",lower),
+    ...(session?{}:{orderBy:order()}),
+    limit:session?501:MAX_REPORT_BATCHES+1,
+  });
+  const cap=session?500:MAX_REPORT_BATCHES;
+  const events=decodeEvents(docs.slice(0,cap),lower,now,deletedBefore);
+  return {events:events.slice(-MAX_EVENTS),capped:docs.length>cap||events.length>MAX_EVENTS,readBatches:Math.min(docs.length,cap+1)};
 }
-export async function getValue(key:string):Promise<string|null>{
-  if(mode()==="redis")return command<string|null>("GET",PREFIX+key);
-  return local(data=>data.values[PREFIX+key]?.value||null,false);
+async function removeBefore(token:string,cutoff:number,maxPages:number) {
+  let deleted=0;
+  for(let i=0;i<maxPages;i++){
+    const docs=await runQuery(token,{from:[{collectionId:EVENTS_COLLECTION}],where:field("receivedAt","LESS_THAN_OR_EQUAL",new Date(cutoff)),orderBy:[{field:{fieldPath:"receivedAt"},direction:"ASCENDING"}],limit:DELETE_PAGE});
+    if(!docs.length)return {deleted,remaining:false};
+    await commit(token,docs.map(doc=>({delete:doc.name})));
+    deleted+=docs.length;
+    if(docs.length<DELETE_PAGE)return {deleted,remaining:false};
+  }
+  return {deleted,remaining:true};
 }
-export async function deleteValue(key:string){
-  if(mode()==="redis"){await command("DEL",PREFIX+key);return;}
-  await local(data=>{delete data.values[PREFIX+key];});
+// On dashboard use only; TTL deletes require paid Firestore billing.
+export async function pruneOldEvents(token:string) {
+  const cutoff=Math.max(Date.now()-RETENTION_DAYS*DAY,await marker(token));
+  return removeBefore(token,cutoff,1);
 }
-const LOGIN_RATE="auth:login-rate";
-export async function loginAttempt():Promise<boolean>{
-  if(mode()==="redis")return (await command<number>("EVAL","local n=redis.call('INCR',KEYS[1]); if n==1 then redis.call('EXPIRE',KEYS[1],900) end; return n",1,PREFIX+LOGIN_RATE))<=8;
-  return local(data=>{const k=PREFIX+LOGIN_RATE;const previous=data.values[k];const value=Number(previous?.value||0)+1;data.values[k]={value:String(value),expires:previous?.expires||Date.now()+900_000};return value<=8;});
+export async function clearEvents(token:string) {
+  const cutoff=Math.max(Date.now(),await marker(token));
+  // A deletion watermark excludes delayed pre-clear events from future reports.
+  await commit(token,[{update:{name:documentName(CONTROL_COLLECTION,controlId),fields:encodeFields({deletedBefore:cutoff})}}]);
+  return removeBefore(token,cutoff,MAX_DELETE_PAGES);
 }

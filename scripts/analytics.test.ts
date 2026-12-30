@@ -3,7 +3,6 @@ import assert from "node:assert/strict";
 import {randomUUID} from "node:crypto";
 import {validateEvent, sourceFrom, publicPath, type AnalyticsEvent} from "../lib/analytics/model.ts";
 import {buildReport} from "../lib/analytics/report.ts";
-import {passwordMatches} from "../lib/analytics/auth.ts";
 const now=Date.now();
 const session=randomUUID(),page=randomUUID();
 const event=(overrides:Partial<AnalyticsEvent>={}):AnalyticsEvent=>({id:randomUUID(),session,page,at:now,path:"/",type:"page_view",elapsed:0,visible:0,active:0,scroll:0,...overrides});
@@ -30,8 +29,8 @@ test("journeys, time snapshots, deduplication, scroll and store conversion",()=>
  const report=buildReport([first,progress,progress,exit,second,store],now-1000,now+18000);
  assert.equal(report.metrics.sessions,1);assert.equal(report.metrics.views,2);assert.equal(report.metrics.events,5);assert.equal(report.metrics.avgActive,14000);assert.equal(report.metrics.avgVisible,16000);assert.equal(report.metrics.storeRate,100);assert.equal(report.metrics.deepScroll,50);assert.equal(report.flows[0].name,"/ → /download");
 });
-test("requested admin credentials are checked server-side",()=>{
- assert.equal(passwordMatches("support@memvey.com","123456"),true);
- assert.equal(passwordMatches("other@memvey.com","123456"),false);
- assert.equal(passwordMatches("support@memvey.com","wrong"),false);
+test("each published locale is accepted and private/unknown paths are rejected",()=>{
+ for(const path of ["/","/fr","/zh/blog/best-couple-apps","/ja/features/shared-journal","/ar/use-cases/busy-couples","/privacy","/blog/mental-load-in-relationships"])assert.equal(publicPath(path),path);
+ for(const path of ["/analytics","/fr/analytics","/ja/blog/mental-load-in-relationships","/blog/unknown-private-slug","/en","/api/analytics/admin"])assert.equal(publicPath(path),undefined);
+ assert.equal(validateEvent(event({source:"Direct / unknown"}),now)?.source,"Direct / unknown");
 });

@@ -1,0 +1,35 @@
+{
+  "indexes": [],
+  "fieldOverrides": [
+    {
+      "collectionGroup": "site_analytics_batches_v1",
+      "fieldPath": "events",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "site_analytics_batches_v1",
+      "fieldPath": "owner",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "site_analytics_batches_v1",
+      "fieldPath": "firstAt",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "ctd_web_analytics_batches_v1",
+      "fieldPath": "events",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "ctd_web_analytics_batches_v1",
+      "fieldPath": "owner",
+      "indexes": []
+    },
+    {
+      "collectionGroup": "ctd_web_analytics_batches_v1",
+      "fieldPath": "firstAt",
+      "indexes": []
+    }
+  ]
+}

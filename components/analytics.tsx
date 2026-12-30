@@ -1,7 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
-import { publicPath, safeHost, safeLabel, sourceFrom, type AnalyticsEvent, type EventType } from "@/lib/analytics/model";
+import { firebaseConfig } from "@/lib/analytics/firebase-config";
+import { publicPath, safeHost, safeLabel, sourceFrom, MAX_BATCH, type AnalyticsEvent, type EventType } from "@/lib/analytics/model";
 
 const OPT_OUT = "memvey-analytics-opt-out";
 const LEGACY = "memvey-analytics-consent";
@@ -32,6 +33,25 @@ class Tracker {
   private page: Page | undefined;
   private queue: AnalyticsEvent[] = [];
   private sending = false;
+  private pendingBatch: AnalyticsEvent[] | undefined;
+  private idToken: string | undefined;
+  private tokenExpires = 0;
+  private retryAfter = 0;
+  private async visitorToken() {
+    if(this.idToken && this.tokenExpires > Date.now()+60_000)return this.idToken;
+    if(disabled()||Date.now()<this.retryAfter)return;
+    try {
+      // Authenticate the anonymous tab directly with Firebase rather than
+      // concentrating all account-creation requests on Vercel's egress IP.
+      const res=await fetch("https://identitytoolkit.googleapis.com/v1/accounts:signUp?key="+firebaseConfig.apiKey,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({returnSecureToken:true}),cache:"no-store",credentials:"omit",referrerPolicy:"strict-origin-when-cross-origin"});
+      if(!res.ok){this.retryAfter=Date.now()+60_000;return;}
+      const data=await res.json() as {idToken?:string;expiresIn?:string};
+      if(disabled()||!data.idToken)return;
+      this.idToken=data.idToken;
+      this.tokenExpires=Date.now()+Math.min(3600,Number(data.expiresIn)||3600)*1000;
+      return this.idToken;
+    }catch{this.retryAfter=Date.now()+60_000;return;}
+  }
   private timer: number | undefined;
   private scrollTimer: number | undefined;
   private clock() { return performance.now(); }
@@ -49,31 +69,41 @@ class Tracker {
     this.account();
     this.queue.push({id:crypto.randomUUID(),session:this.session,page:p.id,at:Date.now(),path:p.path,type,
       active:Math.round(p.active),visible:Math.round(p.visible),elapsed:Math.round(this.clock()-p.started),scroll:p.scroll,...fields});
-    if (this.queue.length >= 20) void this.flush();
+    if (this.queue.length >= MAX_BATCH) void this.flush();
     if (this.queue.length > 400) this.queue.splice(0, this.queue.length - 400);
   }
   private async flush(beacon = false) {
-    if (disabled()) { this.queue = []; return; }
-    if (!this.queue.length || (this.sending && !beacon)) return;
-    if (beacon) {
-      // Include pending in-flight IDs as needed via normal retries; server deduplicates.
-      while (this.queue.length) {
-        const batch = this.queue.slice(0,20).filter(e=>e.session===this.queue[0].session);
-        if (!navigator.sendBeacon?.(ENDPOINT,new Blob([JSON.stringify({events:batch})],{type:"application/json"}))) {
-          void fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({events:batch}),keepalive:true}).catch(()=>{});
+    if(disabled()){this.queue=[];this.pendingBatch=undefined;this.idToken=undefined;return;}
+    if(!this.queue.length||Date.now()<this.retryAfter)return;
+    if(beacon&&this.idToken&&this.tokenExpires>Date.now()){
+      // The ID token is only a write-only anonymous credential; in-flight
+      // batches may be repeated, which the deterministic batch ID handles.
+      while(this.queue.length||this.pendingBatch){
+        const batch=this.pendingBatch||this.queue.slice(0,MAX_BATCH).filter(e=>e.session===this.queue[0].session);
+        this.pendingBatch=undefined;
+        const body=JSON.stringify({token:this.idToken,events:batch});
+        if(!navigator.sendBeacon?.(ENDPOINT,new Blob([body],{type:"application/json"}))){
+          void fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body,keepalive:true}).catch(()=>{});
         }
-        const ids = new Set(batch.map(e=>e.id)); this.queue=this.queue.filter(e=>!ids.has(e.id));
+        const ids=new Set(batch.map(e=>e.id));this.queue=this.queue.filter(e=>!ids.has(e.id));
       }
       return;
     }
-    const batch = this.queue.slice(0,20).filter(e=>e.session===this.queue[0].session);
-    this.sending = true;
-    try {
-      const res = await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({events:batch}),keepalive:true});
-      if (res.ok || [400,413,429].includes(res.status)) {
-        const ids = new Set(batch.map(e=>e.id)); this.queue = this.queue.filter(e=>!ids.has(e.id));
+    if(this.sending)return;
+    this.sending=true;
+    try{
+      const token=await this.visitorToken();
+      if(!token||disabled()||!this.queue.length)return;
+      const batch=this.pendingBatch||this.queue.slice(0,MAX_BATCH).filter(e=>e.session===this.queue[0].session);
+      this.pendingBatch=batch;
+      const response=await fetch(ENDPOINT,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({token,events:batch}),keepalive:true});
+      if(response.status===401){this.idToken=undefined;this.tokenExpires=0;}
+      if(response.ok||[400,403,413,429].includes(response.status)){
+        const ids=new Set(batch.map(e=>e.id));this.queue=this.queue.filter(e=>!ids.has(e.id));
+        if(this.pendingBatch===batch)this.pendingBatch=undefined;
       }
-    } catch {} finally { this.sending = false; }
+      if(!response.ok&&![400,413].includes(response.status))this.retryAfter=Date.now()+60_000;
+    }catch{this.retryAfter=Date.now()+60_000;}finally{this.sending=false;}
   }
   navigate(raw: string) {
     const path = publicPath(raw);
@@ -118,13 +148,13 @@ class Tracker {
       try {
         const url = new URL(link.href,location.href);
         if(url.protocol==="http:"||url.protocol==="https:"){
-          destination = destination || (url.origin===location.origin ? (url.hash && url.pathname===location.pathname ? "section anchor" : publicPath(url.pathname) || "internal") : safeHost(url.hostname));
+          destination = destination || (url.origin===location.origin ? (publicPath(url.pathname) ? publicPath(url.pathname) + (["#features","#how-it-works","#download","#main"].includes(url.hash) ? url.hash : "") : "internal") : safeHost(url.hostname));
           if(url.hostname==="apps.apple.com") platform="ios";
           if(url.hostname==="play.google.com") platform="android";
         } else if(url.protocol==="mailto:")destination="email support";
       }catch{}
     }
-    const placement = safeLabel(d.placement) || (element.closest("header") ? "header" : element.closest("footer") ? "footer" : "content");
+    const placement = safeLabel(d.placement) || safeLabel(element.closest<HTMLElement>("[data-analytics-placement]")?.dataset.analyticsPlacement) || (element.closest("header") ? "header" : element.closest("footer") ? "footer" : "content");
     const label = safeLabel(d.analytics) || safeLabel(d.analyticsLabel) || (element.matches("summary")?"FAQ toggle":element.matches("a")?"link":element.matches("button")?"button":"control");
     this.emit(platform?"store_click":"click",{label,placement,destination,platform});
     if(platform || link)void this.flush();
@@ -156,7 +186,7 @@ class Tracker {
   stop() {
     if(this.page && !disabled()){this.emit("page_exit");void this.flush(true);}
     this.page=undefined;this.session="";this.acquisition=undefined;
-    if(disabled())this.queue=[];
+    if(disabled()){this.queue=[];this.pendingBatch=undefined;this.idToken=undefined;this.tokenExpires=0;}
   }
   dispose() {
     this.stop();

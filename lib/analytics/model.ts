@@ -1,7 +1,7 @@
-import { hasTranslation, splitLocale } from "../i18n/routes.ts";
+import { localizedPaths, splitLocale, hasTranslation } from "../i18n/routes.ts";
 export const RETENTION_DAYS = 90;
 export const MAX_EVENTS = 50_000;
-export const MAX_BATCH = 40;
+export const MAX_BATCH = 10;
 export const MAX_BODY = 48_000;
 export const DAY = 86_400_000;
 export const EVENT_TYPES = ["page_view", "page_progress", "page_exit", "scroll", "click", "store_click", "form_submit", "visibility"] as const;
@@ -15,13 +15,23 @@ export type AnalyticsEvent = {
   state?: "visible" | "hidden";
 };
 const UUID = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
-const PATH = /^(?:\/|\/(?:features|use-cases|blog)(?:\/[a-z0-9-]{1,120})?|\/(?:about|how-it-works|pricing|download|support|privacy|terms|delete-account))$/;
+// Explicit public routes: keep this catalog synchronized with content/blog and
+// lib/i18n/routes.ts; the shared Firestore rules mirror the same route policy.
+const BLOG_SLUGS = ["5-daily-rituals-for-couples-apart", "best-couple-apps", "best-shared-grocery-list-apps", "best-shared-todo-list-apps", "communicate-household-responsibilities", "couple-app-privacy-checklist", "couple-app-vs-shared-notes", "couple-chore-chart-guide", "couple-communication-guide", "couple-finance-management", "couple-habits-guide", "couple-location-sharing-boundaries", "couples-journal-guide", "couples-journal-prompts", "daily-couple-check-in", "date-night-planning-guide", "grocery-shopping-as-couple", "how-to-split-chores-fairly", "introducing-memvey", "long-distance-date-ideas", "long-distance-relationship-apps", "long-distance-time-zone-tips", "making-long-distance-feel-close", "meal-planning-for-couples", "mental-load-in-relationships", "moving-in-together-checklist", "newlywed-organization-guide", "photo-diary-for-couples", "private-couples-journal", "reduce-chore-arguments", "relationship-memory-book", "save-money-groceries-couple", "shared-household-management-guide", "shared-todo-list-template", "stop-nagging-partner", "teamwork-in-relationships", "the-lost-art-of-the-small-moment", "todoist-vs-memvey", "why-generic-task-apps-fail-couples"] as const;
+const ENGLISH_PATHS = new Set([...localizedPaths, "/privacy", "/terms", ...BLOG_SLUGS.map(slug => "/blog/"+slug)]);
 export function publicPath(path: unknown): string | undefined {
   if (typeof path !== "string") return;
   const clean = path.replace(/\/$/, "") || "/";
   const {locale,path:base}=splitLocale(clean);
-  if(locale!=="en" && hasTranslation(base) && PATH.test(base))return clean;
-  if (PATH.test(clean)) return clean;
+  if(locale!=="en" && hasTranslation(base))return clean;
+  if (ENGLISH_PATHS.has(clean)) return clean;
+}
+export function safeDestination(value:unknown):string|undefined {
+  if(typeof value==="string"){
+    const [path,anchor]=value.split("#");
+    if(value.split("#").length===2&&publicPath(path)&&["features","how-it-works","download","main"].includes(anchor))return /^(?:\/|\/(?:fr|es|de|zh|ar|ja))$/.test(path)?path+"#"+anchor:publicPath(path);
+  }
+  return publicPath(value)||safeHost(value)||safeLabel(value);
 }
 export function safeLabel(value: unknown, max = 80): string | undefined {
   if (typeof value !== "string" || value.length > max || !/^[a-zA-Z0-9][a-zA-Z0-9 ._:-]*$/.test(value)) return;
@@ -31,7 +41,7 @@ export function safeLabel(value: unknown, max = 80): string | undefined {
 }
 export function safeHost(value: unknown): string | undefined {
   if (typeof value !== "string" || value.length > 120 || !/^(?:[a-z0-9-]+\.)+[a-z]{2,}$/i.test(value)) return;
-  return value.toLowerCase();
+  return /\d{7,}|[a-f0-9]{20,}/i.test(value)?undefined:value.toLowerCase();
 }
 const bounded = (value: unknown, max: number) => typeof value === "number" && Number.isFinite(value) ? Math.round(Math.max(0, Math.min(max, value))) : 0;
 export function validateEvent(input: unknown, now = Date.now(), country?: string): AnalyticsEvent | null {
@@ -46,7 +56,7 @@ export function validateEvent(input: unknown, now = Date.now(), country?: string
     path, type: e.type as EventType, elapsed, visible, active: bounded(e.active, visible), scroll: bounded(e.scroll, 100),
   };
   if (e.type === "page_view") {
-    result.source = safeLabel(e.source); result.medium = safeLabel(e.medium); result.campaign = safeLabel(e.campaign);
+    result.source = e.source === "Direct / unknown" ? e.source : safeLabel(e.source); result.medium = safeLabel(e.medium); result.campaign = safeLabel(e.campaign);
     result.referrer = safeHost(e.referrer);
     if (["mobile","tablet","desktop"].includes(String(e.device))) result.device = e.device as AnalyticsEvent["device"];
     result.browser = safeLabel(e.browser, 24); result.os = safeLabel(e.os, 24);
@@ -54,7 +64,7 @@ export function validateEvent(input: unknown, now = Date.now(), country?: string
   }
   if (["click","store_click","form_submit"].includes(String(e.type))) {
     result.label = safeLabel(e.label); result.placement = safeLabel(e.placement);
-    result.destination = publicPath(e.destination) || safeHost(e.destination) || safeLabel(e.destination);
+    result.destination = safeDestination(e.destination);
     if (e.platform === "ios" || e.platform === "android") result.platform = e.platform;
     if (e.type === "store_click" && !result.platform) return null;
   }
